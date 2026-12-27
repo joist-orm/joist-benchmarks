@@ -24,11 +24,11 @@
     "bench": "node --import=tsx --conditions=@source src/index.ts"
   },
   "dependencies": {
-    "@mikro-orm/core": "^7.2.1",
-    "@mikro-orm/postgresql": "^7.2.1",
-    "@mikro-orm/reflection": "^7.2.1",
+    "@mikro-orm/core": "^7.2.16",
+    "@mikro-orm/postgresql": "^7.2.16",
+    "@mikro-orm/reflection": "^7.2.16",
     "benchmark": "workspace:^",
-    "pg": "^8.23.0",
+    "pg": "^8.23.1",
     "seed-data": "workspace:^"
   },
   "devDependencies": {

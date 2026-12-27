@@ -1,31 +1,35 @@
 import { execFileSync } from "node:child_process";
-import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 await main();
 
 /**
- * Pin Joist Next to a PR's latest immutable continuous-release package.
+ * Pin Joist Next to npm's latest `next` release, or to a PR's latest build when given a PR number.
  *
- * Yarn caches stable HTTP package URLs, so resolving the PR number directly does not
- * reliably pick up new builds. Pinning the current commit gives every build a new URL.
+ * Then install the package and regenerate the entities.
  */
 async function main() {
-  const pr = process.argv[2] ?? "1944";
+  const pr = process.argv[2];
+  const version = pr === undefined ? "next" : await getPullRequestPackageUrl(pr);
+
+  const rootDir = fileURLToPath(new URL("../../..", import.meta.url));
+  console.log(`Updating Joist Next to ${version}`);
+  // `--exact` makes Yarn pin the version that `next` points to today, i.e. `2.5.0-next.147`.
+  const addArgs = ["workspace", "benchmark-joist-next", "add", "--exact", `joist-orm@${version}`];
+  execFileSync("yarn", addArgs, { cwd: rootDir, stdio: "inherit" });
+  execFileSync("yarn", ["workspace", "benchmark-joist-next", "codegen"], { cwd: rootDir, stdio: "inherit" });
+}
+
+/** Return the URL of a PR's latest continuous-release package. */
+async function getPullRequestPackageUrl(pr) {
   if (!/^\d+$/.test(pr)) throw new Error(`Expected a PR number, received ${pr}`);
 
+  // A PR-number URL stays the same when the PR gets a new build. Yarn caches packages by URL, so it could
+  // reuse the old build. We pin the commit's URL instead, because each commit has its own.
   const sha = await getPullRequestHead(pr);
   const packageUrl = `https://pkg.pr.new/joist-orm/joist-orm/joist-orm@${sha}`;
   await assertPackageExists(packageUrl, pr, sha);
-  const packageJsonUrl = new URL("../package.json", import.meta.url);
-  const packageJson = JSON.parse(await readFile(packageJsonUrl, "utf8"));
-  packageJson.dependencies["joist-orm"] = packageUrl;
-  await writeFile(packageJsonUrl, `${JSON.stringify(packageJson, undefined, 2)}\n`);
-
-  const rootDir = fileURLToPath(new URL("../../..", import.meta.url));
-  console.log(`Updating Joist Next to PR #${pr} at ${sha}`);
-  execFileSync("yarn", ["install"], { cwd: rootDir, stdio: "inherit" });
-  execFileSync("yarn", ["workspace", "benchmark-joist-next", "codegen"], { cwd: rootDir, stdio: "inherit" });
+  return packageUrl;
 }
 
 /** Return the latest commit SHA for a GitHub pull request. */

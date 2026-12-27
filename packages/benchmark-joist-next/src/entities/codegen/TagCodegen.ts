@@ -10,11 +10,13 @@ import {
   failNoIdYet,
   type FilterOf,
   type Flavor,
-  getField,
+  getColdField,
   type GraphQLFilterOf,
   hasManyToMany,
+  type IdOf,
   isLoaded,
   type JsonPayload,
+  keyToTaggedId,
   type Lens,
   type Loaded,
   type LoadHint,
@@ -29,10 +31,11 @@ import {
   setField,
   setOpts,
   type TaggedId,
-  toIdOf,
   toJSON,
   type ToJsonHint,
   updatePartial,
+  type ValidJsonHint,
+  type ValidLoadHint,
   type ValueFilter,
   type ValueGraphQLFilter,
 } from "joist-orm";
@@ -46,6 +49,13 @@ export interface TagFields {
   createdAt: { kind: "primitive"; type: Date; unique: false; nullable: never; derived: true };
   updatedAt: { kind: "primitive"; type: Date; unique: false; nullable: never; derived: true };
   books: { kind: "m2m"; type: Book };
+}
+
+export interface TagColumns {
+  id: { fieldName: "id"; type: IdOf<Tag>; entity: Tag; nullable: false; insert: "optional"; update: false };
+  name: { type: string; fieldName: "name"; nullable: false; insert: "required"; update: true };
+  createdAt: { type: Date; fieldName: "createdAt"; nullable: false; insert: "optional"; update: true };
+  updatedAt: { type: Date; fieldName: "updatedAt"; nullable: false; insert: "optional"; update: true };
 }
 
 export interface TagOpts {
@@ -105,6 +115,9 @@ declare module "joist-core" {
       orderType: TagOrder;
       optsType: TagOpts;
       fieldsType: TagFields;
+      columnsType: TagColumns;
+      inheritanceType: never;
+      supportsEmExecute: true;
       optIdsType: TagIdsOpts;
       factoryExtrasType: TagFactoryExtras;
       factoryOptsType: Parameters<typeof newTag>[1];
@@ -112,7 +125,7 @@ declare module "joist-core" {
   }
 }
 
-export abstract class TagCodegen extends BaseEntity<EntityManager, string> implements Entity {
+export abstract class TagCodegen extends BaseEntity<EntityManager, string, number> implements Entity {
   static readonly tagName = "t";
   static readonly metadata: EntityMetadata<Tag>;
 
@@ -121,11 +134,11 @@ export abstract class TagCodegen extends BaseEntity<EntityManager, string> imple
   readonly books: Collection<Tag, Book> = hasManyToMany(); // book_tag tag_id book_id
 
   get id(): TagId {
-    return this.idMaybe || failNoIdYet("Tag");
+    return this.idMaybe ?? failNoIdYet("Tag");
   }
 
   get idMaybe(): TagId | undefined {
-    return toIdOf(tagMeta, this.idTaggedMaybe);
+    return this.idTaggedMaybe;
   }
 
   get idTagged(): TaggedId {
@@ -133,23 +146,31 @@ export abstract class TagCodegen extends BaseEntity<EntityManager, string> imple
   }
 
   get idTaggedMaybe(): TaggedId | undefined {
-    return getField(this, "id");
+    if ((this.__readFields & 2) !== 0 && this.__taggedId !== undefined) {
+      return this.__taggedId;
+    }
+    const id = this.idDbMaybe;
+    return id === undefined ? undefined : (this.__taggedId ??= keyToTaggedId(tagMeta, id)!);
+  }
+
+  get idDbMaybe(): number | undefined {
+    return (this.__readFields & 2) !== 0 ? this.__values.id : getColdField(this, "id", 1);
   }
 
   get name(): string {
-    return getField(this, "name");
+    return (this.__readFields & 4) !== 0 ? this.__values.name : getColdField(this, "name", 2);
   }
 
   set name(name: string) {
-    setField(this, "name", name);
+    setField(this, 2, name);
   }
 
   get createdAt(): Date {
-    return getField(this, "createdAt");
+    return (this.__readFields & 1) !== 0 ? this.__values.createdAt : getColdField(this, "createdAt", 0);
   }
 
   get updatedAt(): Date {
-    return getField(this, "updatedAt");
+    return (this.__readFields & 8) !== 0 ? this.__values.updatedAt : getColdField(this, "updatedAt", 3);
   }
 
   /**
@@ -240,18 +261,20 @@ export abstract class TagCodegen extends BaseEntity<EntityManager, string> imple
     return loadLens(this as any as Tag, fn, opts);
   }
 
+  populate<const H extends LoadHint<Tag>>(
+    opts: { hint: H & ValidLoadHint<Tag, H>; forceReload?: boolean },
+  ): Promise<Loaded<Tag, H>>;
   /**
    * Hydrate this entity using a load hint
    *
    * @see {@link https://joist-orm.io/features/loading-entities#1-object-graph-navigation | Loading entities} on the Joist docs
    */
-  populate<const H extends LoadHint<Tag>>(hint: H): Promise<Loaded<Tag, H>>;
-  populate<const H extends LoadHint<Tag>>(opts: { hint: H; forceReload?: boolean }): Promise<Loaded<Tag, H>>;
-  populate<const H extends LoadHint<Tag>, V>(hint: H, fn: (t: Loaded<Tag, H>) => V): Promise<V>;
+  populate<const H extends LoadHint<Tag>>(hint: H & ValidLoadHint<Tag, H>): Promise<Loaded<Tag, H>>;
   populate<const H extends LoadHint<Tag>, V>(
-    opts: { hint: H; forceReload?: boolean },
+    opts: { hint: H & ValidLoadHint<Tag, H>; forceReload?: boolean },
     fn: (t: Loaded<Tag, H>) => V,
   ): Promise<V>;
+  populate<const H extends LoadHint<Tag>, V>(hint: H & ValidLoadHint<Tag, H>, fn: (t: Loaded<Tag, H>) => V): Promise<V>;
   populate<const H extends LoadHint<Tag>, V>(
     hintOrOpts: any,
     fn?: (t: Loaded<Tag, H>) => V,
@@ -283,7 +306,7 @@ export abstract class TagCodegen extends BaseEntity<EntityManager, string> imple
    * @see {@link https://joist-orm.io/advanced/json-payloads | Json Payloads} on the Joist docs
    */
   toJSON(): object;
-  toJSON<const H extends ToJsonHint<Tag>>(hint: H): Promise<JsonPayload<Tag, H>>;
+  toJSON<const H extends ToJsonHint<Tag>>(hint: H & ValidJsonHint<Tag, H>): Promise<JsonPayload<Tag, H>>;
   toJSON(hint?: any): object {
     return !hint || typeof hint === "string" ? super.toJSON() : toJSON(this, hint);
   }

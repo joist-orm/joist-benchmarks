@@ -25,10 +25,10 @@
     "update-joist": "node ./scripts/update-joist.mjs"
   },
   "dependencies": {
-    "joist-orm": "https://pkg.pr.new/joist-orm/joist-orm/joist-orm@efa34b825a29df3823052071f750777323c16035",
+    "joist-orm": "2.5.0-next.147",
     "knex": "^3.3.0",
-    "pg": "^8.23.0",
-    "pg-types": "^4.1.0",
+    "pg": "^8.23.1",
+    "pg-types": "^4.1.1",
     "seed-data": "workspace:^"
   },
   "devDependencies": {

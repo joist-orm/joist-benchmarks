@@ -1,4 +1,10 @@
-import { parseCliArguments, enumArrayArgument, numberArgument, numberArrayArgument } from "@cloud-copilot/cli";
+import {
+  booleanArgument,
+  enumArrayArgument,
+  numberArgument,
+  numberArrayArgument,
+  parseCliArguments,
+} from "@cloud-copilot/cli";
 import * as drizzle from "benchmark-drizzle";
 import * as joist_next from "benchmark-joist-next";
 import * as joist_v1 from "benchmark-joist-v1";
@@ -14,32 +20,124 @@ import * as typeorm from "benchmark-typeorm";
 import Table from "cli-table3";
 import colors from "colors";
 import fs from "fs/promises";
+import { findPackageJSON } from "node:module";
 import postgres from "postgres";
-import { Context, getDatabaseUrl, getData, operations } from "seed-data";
+import { type AllOperations, type Context, getDatabaseUrl, getData, operations } from "seed-data";
+import { buildTable, type Results, type TableCell, type Tone } from "../../../docs/table.mjs";
+import { renderSvg } from "./svg.ts";
 import { setToxiproxyLatency } from "./toxi-init.ts";
 
-const orms = {
-  // Low level drivers
-  node_pg: { getContext: node_pg.getContext, getOperations: node_pg.getOperations },
-  postgres_js: { getContext: postgres_js.getContext, getOperations: postgres_js.getOperations },
-  postgrejs: { getContext: postgrejs.getContext, getOperations: postgrejs.getOperations },
-  // High level orms
-  typeorm: { getContext: typeorm.getContext, getOperations: typeorm.getOperations },
-  mikro: { getContext: mikro.getContext, getOperations: mikro.getOperations },
-  prisma: { getContext: prisma.getContext, getOperations: prisma.getOperations },
-  prisma_v7: { getContext: prisma_v7.getContext, getOperations: prisma_v7.getOperations },
-  prisma_v8: { getContext: prisma_v8.getContext, getOperations: prisma_v8.getOperations },
-  drizzle: { getContext: drizzle.getContext, getOperations: drizzle.getOperations },
-  joist_next: { getContext: joist_next.getContext, getOperations: joist_next.getOperations },
-  joist_next_pre: { getContext: joist_next.getContextPreload, getOperations: joist_next.getOperations },
-  joist_v1: { getContext: joist_v1.getContext, getOperations: joist_v1.getOperations },
-  joist_v2: { getContext: joist_v2.getContext, getOperations: joist_v2.getOperations },
-  joist_v2_pre: { getContext: joist_v2.getContextPreload, getOperations: joist_v2.getOperations },
+type OrmConfig = {
+  getContext: () => Promise<any>;
+  getOperations: () => AllOperations<any>;
+  workspace: string;
+  library: string;
+  headline?: true;
 };
 
-// We ignore the drivers unless explicitly enabled
+/**
+ * The ORMs to benchmark.
+ *
+ * `workspace` and `library` tell us which installed version each ORM ran with. `headline` marks the latest
+ * stable version of each ORM, because the README only has room for these.
+ */
+const orms: Record<string, OrmConfig> = {
+  // Low level drivers
+  node_pg: {
+    getContext: node_pg.getContext,
+    getOperations: node_pg.getOperations,
+    workspace: "benchmark-node-pg",
+    library: "pg",
+  },
+  postgres_js: {
+    getContext: postgres_js.getContext,
+    getOperations: postgres_js.getOperations,
+    workspace: "benchmark-postgres",
+    library: "postgres",
+  },
+  postgrejs: {
+    getContext: postgrejs.getContext,
+    getOperations: postgrejs.getOperations,
+    workspace: "benchmark-postgrejs",
+    library: "postgrejs",
+  },
+  // High level orms
+  typeorm: {
+    getContext: typeorm.getContext,
+    getOperations: typeorm.getOperations,
+    workspace: "benchmark-typeorm",
+    library: "typeorm",
+    headline: true,
+  },
+  mikro: {
+    getContext: mikro.getContext,
+    getOperations: mikro.getOperations,
+    workspace: "benchmark-mikroorm",
+    library: "@mikro-orm/core",
+    headline: true,
+  },
+  prisma: {
+    getContext: prisma.getContext,
+    getOperations: prisma.getOperations,
+    workspace: "benchmark-prisma",
+    library: "@prisma/client",
+  },
+  prisma_v7: {
+    getContext: prisma_v7.getContext,
+    getOperations: prisma_v7.getOperations,
+    workspace: "benchmark-prisma-v7",
+    library: "@prisma/client",
+  },
+  prisma_v8: {
+    getContext: prisma_v8.getContext,
+    getOperations: prisma_v8.getOperations,
+    workspace: "benchmark-prisma-v8",
+    library: "@prisma/orm-postgres",
+    headline: true,
+  },
+  drizzle: {
+    getContext: drizzle.getContext,
+    getOperations: drizzle.getOperations,
+    workspace: "benchmark-drizzle",
+    library: "drizzle-orm",
+    headline: true,
+  },
+  joist_next: {
+    getContext: joist_next.getContext,
+    getOperations: joist_next.getOperations,
+    workspace: "benchmark-joist-next",
+    library: "joist-orm",
+  },
+  joist_next_pre: {
+    getContext: joist_next.getContextPreload,
+    getOperations: joist_next.getOperations,
+    workspace: "benchmark-joist-next",
+    library: "joist-orm",
+  },
+  joist_v1: {
+    getContext: joist_v1.getContext,
+    getOperations: joist_v1.getOperations,
+    workspace: "benchmark-joist-v1",
+    library: "joist-orm",
+  },
+  joist_v2: {
+    getContext: joist_v2.getContext,
+    getOperations: joist_v2.getOperations,
+    workspace: "benchmark-joist-v2",
+    library: "joist-orm",
+    headline: true,
+  },
+  joist_v2_pre: {
+    getContext: joist_v2.getContextPreload,
+    getOperations: joist_v2.getOperations,
+    workspace: "benchmark-joist-v2",
+    library: "joist-orm",
+  },
+};
+
+// Normal runs skip the drivers. To run them, pass --orm or --save.
 const drivers = ["node_pg", "postgres_js", "postgrejs"];
-// WIP variants are available via --orm, but should not affect normal benchmark runs.
+// Normal runs also skip the WIP variants. To run them, pass --orm or --save.
 const optInOrms = ["joist_next", "joist_next_pre"];
 
 const sql = postgres(getDatabaseUrl("driver"));
@@ -128,98 +226,88 @@ async function runBenchmark(
   return results;
 }
 
-function displayResults(ormNames: string[], results: BenchmarkResult[]): void {
-  // Sort ormNames by total duration across all results (fastest first)
-  const totalDurations = new Map<string, number>();
-  for (const ormName of ormNames) {
-    let total = 0;
-    for (const result of results) {
-      const mine = result.orms[ormName];
-      if (mine) {
-        total += averageMilliseconds(mine.durations);
-      }
-    }
-    totalDurations.set(ormName, total);
-  }
-  const sortedOrmNames = [...ormNames].sort((a, b) => totalDurations.get(a)! - totalDurations.get(b)!);
-
+/** Print the results as a table, with the fastest ORMs on the left. */
+function displayResults(results: Results): void {
+  const { orms: ormNames, totals, groups } = buildTable(results, Object.keys(results.orms));
   const table = new Table({
-    head: ["Operation", "Size", "Description", ...sortedOrmNames.map((orm) => colors.cyan(orm))],
-    colAligns: ["left", "right", "left", ...sortedOrmNames.map(() => "center" as const)],
-    colWidths: [15, 6, 50, ...sortedOrmNames.map(() => 15)],
+    head: ["Operation", "Size", "Description", ...ormNames.map((orm) => colors.cyan(orm))],
+    colAligns: ["left", "right", "left", ...ormNames.map(() => "center" as const)],
+    colWidths: [15, 6, 50, ...ormNames.map(() => 17)],
     wordWrap: true,
   });
-  for (const result of results) {
-    // Start the table row with `op x size x description`
-    const row = [result.operation, result.size, (operations as any)[result.operation].description(result.size)];
 
-    // stats sorted by time
-    const sorted = Object.entries(result.orms).sort((a, b) => {
-      const aAvg = averageMilliseconds(a[1].durations);
-      const bAvg = averageMilliseconds(b[1].durations);
-      return aAvg - bAvg;
-    });
-
-    // Find the slowest time for the bar chart
-    const slowestTime = sorted.length > 0 ? averageMilliseconds(sorted[sorted.length - 1][1].durations) : 0;
-
-    // Then all the ORM results
-    for (const ormName of sortedOrmNames) {
-      const mine = result.orms[ormName];
-      const place = sorted.findIndex(([name]) => name === ormName) + 1;
-      const total = sorted.length;
-      const colorFn = getColorFn(place, total);
-      if (mine) {
-        const avg = averageMilliseconds(mine.durations);
-        const barLength = slowestTime > 0 ? Math.round((avg / slowestTime) * 10) : 0;
-        const bar = "█".repeat(barLength) + "░".repeat(10 - barLength);
-        row.push(
-          [
-            colorFn(`#${place} ${avg.toFixed(1)}ms`),
-            bar,
-            `#q=${mine.queries.count} ${formatBytes(mine.queries.chars)}`,
-          ].join("\n"),
-        );
-      } else {
-        row.push("N/A");
-      }
+  for (const group of groups) {
+    for (const row of group.rows) {
+      const cells = ormNames.map((orm) => formatCell(row.cells[orm]));
+      table.push([group.operation, row.size, row.description, ...cells]);
     }
-    table.push(row);
   }
 
-  // Add a Total row
-  const totalRow: (string | number)[] = ["Total", "", ""];
-  for (const ormName of sortedOrmNames) {
-    let totalTime = 0;
-    let totalQueriesCount = 0;
-    let totalQueriesChars = 0;
-    for (const result of results) {
-      const mine = result.orms[ormName];
-      if (mine) {
-        totalTime += averageMilliseconds(mine.durations);
-        totalQueriesCount += mine.queries.count;
-        totalQueriesChars += mine.queries.chars;
-      }
-    }
-    totalRow.push(
-      colors.bold(`${totalTime.toFixed(1)}ms\n\n#q=${totalQueriesCount} ${formatBytes(totalQueriesChars)}`),
-    );
+  // Print the totals last, so that they are still on screen when a long table scrolls.
+  for (const total of totals) {
+    table.push([total.label, "", "", ...ormNames.map((orm) => formatCell(total.cells[orm]))]);
   }
-  table.push(totalRow);
-
   console.log(table.toString());
 }
 
-function getColorFn(place: number, total: number): (s: string) => string {
-  return place === 1
-    ? colors.green.bold
-    : place === 2
-      ? colors.dim.green
-      : place === total
-        ? colors.red.bold
-        : place === total - 1
-          ? colors.dim.red
-          : (s: string) => s;
+/** Format a cell as its value, bar, and detail lines. `cell` is undefined when the ORM has no result in the row. */
+function formatCell(cell: TableCell | undefined): string {
+  if (cell === undefined) return "N/A";
+  // I.e. 5 filled characters for an ORM that took half as long as the slowest one.
+  const barLength = Math.round(cell.bar * 10);
+  const bar = "█".repeat(barLength) + "░".repeat(10 - barLength);
+  return [toneColors[cell.tone](cell.label), bar, cell.detail].join("\n");
+}
+
+const toneColors: Record<Tone, (s: string) => string> = {
+  first: colors.green.bold,
+  second: colors.dim.green,
+  secondLast: colors.dim.red,
+  last: colors.red.bold,
+  none: (s) => s,
+};
+
+/** Look up the installed version of each ORM's library. */
+async function getOrmInfos(ormNames: string[]): Promise<Results["orms"]> {
+  const entries = await Promise.all(
+    ormNames.map(async (orm) => {
+      const { workspace, library, headline = false } = orms[orm];
+      return [orm, { library, version: await getInstalledVersion(workspace, library), headline }] as const;
+    }),
+  );
+  return Object.fromEntries(entries);
+}
+
+/** Average each ORM's samples into the rows of the table. */
+function averageResults(results: BenchmarkResult[]): Results["rows"] {
+  return results.map((result) => ({
+    operation: result.operation,
+    size: result.size,
+    description: operations[result.operation as keyof typeof operations].description(result.size),
+    orms: Object.fromEntries(
+      Object.entries(result.orms).map(([orm, { durations, queries }]) => {
+        // The tables show one decimal, but rank by this number. Keep a second decimal so that 12.31ms still
+        // ranks ahead of 12.34ms. Further decimals only measure random variation.
+        const ms = Number(averageMilliseconds(durations).toFixed(2));
+        return [orm, { ms, queries: queries.count, chars: queries.chars }];
+      }),
+    ),
+  }));
+}
+
+/** Return a library's installed version in one workspace, i.e. 1.294.0 for joist-orm in `benchmark-joist-v1`. */
+async function getInstalledVersion(workspace: string, library: string): Promise<string> {
+  // Start from the workspace, because each one can install its own version of the same library.
+  const path = findPackageJSON(library, new URL(`../../${workspace}/package.json`, import.meta.url));
+  if (!path) throw new Error(`Could not find ${library} in ${workspace}`);
+  return JSON.parse(await fs.readFile(path, "utf8")).version;
+}
+
+/** Write `results.json` for the GitHub Pages site, and `results.svg` for the README. */
+async function saveResults(results: Results): Promise<void> {
+  await fs.writeFile("../../docs/results.json", `${JSON.stringify(results, undefined, 2)}\n`);
+  await fs.writeFile("../../docs/results.svg", renderSvg(results));
+  console.log("Saved docs/results.json and docs/results.svg");
 }
 
 /** Drop each ORM's two slowest durations as likely outliers. */
@@ -244,21 +332,31 @@ async function runAllBenchmarks(): Promise<void> {
     {
       orm: enumArrayArgument({
         description: `orms to run (${Object.keys(orms).join(", ")})`,
+        // This has no `defaultValue`, because the default depends on `--save` (see `allOrms`).
         validValues: Object.keys(orms),
-        defaultValue: defaultOrms,
       }),
       op: enumArrayArgument({
         description: "operations to run (" + Object.keys(operations).join(", ") + ")",
         validValues: Object.keys(operations),
-        defaultValue: Object.keys(operations),
       }),
       size: numberArrayArgument({ description: "sizes to invoke each operation with" }),
       latency: numberArgument({ description: "latency of SQL operation in millis", defaultValue: 2 }),
+      save: booleanArgument({
+        character: "s",
+        description: "run every orm and operation, and publish the results to docs/",
+      }),
     },
     { expectOperands: false },
   );
 
-  const ormNames = cli.args.orm && cli.args.orm.length > 0 ? cli.args.orm : Object.keys(orms);
+  // `--save` replaces the published results, so a filtered run would remove everything it skipped.
+  if (cli.args.save && (cli.args.orm?.length || cli.args.op?.length || cli.args.size?.length)) {
+    throw new Error("--save publishes a full run, so it can't be combined with --orm, --op, or --size");
+  }
+
+  // Visitors can pick any ORM on the GitHub Pages site, so a full run includes the drivers and WIP variants.
+  const allOrms = cli.args.save ? Object.keys(orms) : defaultOrms;
+  const ormNames = cli.args.orm?.length ? cli.args.orm : allOrms;
   const ops = cli.args.op && cli.args.op.length > 0 ? cli.args.op : Object.keys(operations);
   // cli.args.size is `number[]` but I expected `number[] | undefined` b/c it doesn't have a default
   const sizes = cli.args.size && cli.args.size.length > 0 ? cli.args.size : undefined;
@@ -272,17 +370,21 @@ async function runAllBenchmarks(): Promise<void> {
   console.log(colors.green("latency=") + latency);
   console.log("");
   await setToxiproxyLatency(latency);
+  // Look up the versions first, so that a failed lookup doesn't throw away a finished run.
+  const ormInfos = await getOrmInfos(ormNames);
   const results = await runBenchmark(ormNames, ops, sizes);
-  const filteredResults = dropOutliers(ormNames, results);
-  displayResults(ormNames, filteredResults);
+  const summary: Results = {
+    date: new Date().toISOString().slice(0, 10),
+    node: process.versions.node,
+    latency,
+    orms: ormInfos,
+    rows: averageResults(dropOutliers(ormNames, results)),
+  };
+  displayResults(summary);
+  if (cli.args.save) await saveResults(summary);
   for (const [, ctx] of contexts.entries()) {
     if (ctx.shutdown) await ctx.shutdown();
   }
-}
-
-/** Format bytes as b or kb with 1 decimal place. */
-function formatBytes(bytes: number): string {
-  return bytes < 1024 ? `${Math.round(bytes)}b` : `${Math.round(bytes / 1024)}kb`;
 }
 
 /** Given the durations (based on the number of samples), return the average in milliseconds. */

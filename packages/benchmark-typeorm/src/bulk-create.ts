@@ -1,4 +1,4 @@
-import { Author, Book, BookReview, Tag } from "./entities.ts";
+import { Author, Book, BookReview, BookTag, Tag } from "./entities.ts";
 import { cleanDatabase, TypeOrmOperation } from "./index.ts";
 
 export const bulkCreate: TypeOrmOperation = {
@@ -62,7 +62,10 @@ export const bulkCreate: TypeOrmOperation = {
     });
     await tagRepository.save(tags);
 
-    // Insert book tags
+    // Insert book tags. Use `insert`, because `save` first runs a `SELECT` to find the rows that already exist.
+    // `BookTag` has a two-column key, so the `SELECT` needs an `OR` clause for each book/tag pair. That takes
+    // 3 seconds for the 5,000 pairs at size 100. The tables above have one id column, so `save` uses an `IN` list.
+    await queryRunner.manager.getRepository(BookTag).insert(seedData.bookTags);
 
     await queryRunner.commitTransaction();
     await queryRunner.release();

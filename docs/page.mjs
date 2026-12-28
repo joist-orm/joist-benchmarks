@@ -233,7 +233,7 @@ async function showDetails(orm, operation, row) {
   const cell = row.cells[orm];
   const close = el("button", { type: "button" }, "Close");
   close.onclick = () => dialog.close();
-  const body = el("div", {}, el("p", {}, "Loading…"));
+  const body = el("div", { className: "panes" }, el("p", {}, "Loading…"));
   dialog.replaceChildren(
     el("header", {}, el("h2", { id: "details-title" }, `${orm} ${operation}, size ${row.size}`), close),
     el("p", { className: "hint" }, row.description),
@@ -261,16 +261,17 @@ async function showDetails(orm, operation, row) {
  */
 function drawDetails(details, statements) {
   const href = `https://github.com/joist-orm/joist-benchmarks/blob/main/${details.path}`;
+  // `benchmark --save` used highlight.js to escape the code and the SQL, so their HTML is safe to insert.
+  // I.e. the browser shows `Map<number, any[]>` as text, and doesn't read `<number` as a tag.
+  const code = el("pre", {}, el("code", { innerHTML: details.html }));
+  const sql = statements.map((statement) => {
+    const size = `${statement.calls}× ${formatSize(statement.chars)}`;
+    return el("figure", {}, el("figcaption", {}, size), el("pre", {}, el("code", { innerHTML: statement.html })));
+  });
+  // Each section scrolls on its own, so make them focusable for visitors who scroll with the keyboard.
   return [
-    el("h3", {}, "Code ", el("a", { href }, "View the full file")),
-    // `benchmark --save` used highlight.js to escape the code and the SQL, so their HTML is safe to insert.
-    // I.e. the browser shows `Map<number, any[]>` as text, and doesn't read `<number` as a tag.
-    el("pre", {}, el("code", { innerHTML: details.html })),
-    el("h3", {}, "SQL"),
-    ...statements.map((statement) => {
-      const size = `${statement.calls}× ${formatSize(statement.chars)}`;
-      return el("figure", {}, el("figcaption", {}, size), el("pre", {}, el("code", { innerHTML: statement.html })));
-    }),
+    el("section", { tabIndex: 0 }, el("h3", {}, "Code ", el("a", { href }, "View the full file")), code),
+    el("section", { tabIndex: 0 }, el("h3", {}, "SQL"), ...sql),
   ];
 }
 

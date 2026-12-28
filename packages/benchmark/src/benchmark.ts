@@ -23,7 +23,7 @@ import fs from "fs/promises";
 import { findPackageJSON } from "node:module";
 import postgres from "postgres";
 import { type AllOperations, type Context, expectedChecksum, getDatabaseUrl, getData, operations } from "seed-data";
-import { buildTable, type Details, type Results, type TableCell, type Tone } from "../../../docs/table.mjs";
+import { buildTable, type Details, drivers, type Results, type TableCell, type Tone } from "../../../docs/table.mjs";
 import { buildDetails, readCode } from "./details.ts";
 import { renderSvg } from "./svg.ts";
 import { setToxiproxyLatency } from "./toxi-init.ts";
@@ -138,12 +138,6 @@ const orms: Record<string, OrmConfig> = {
     library: "joist-orm",
   },
 };
-
-// Normal runs skip the drivers. To run them, pass --orm or --save.
-const drivers = ["node_pg", "postgres_js", "postgrejs"];
-// We only use these to benchmark an unreleased version of Joist, so normal runs and --save both skip them.
-// To run them, pass --orm.
-const unreleasedOrms = ["joist_next", "joist_next_preload"];
 
 const sql = postgres(getDatabaseUrl("driver"));
 
@@ -361,15 +355,14 @@ function dropOutliers(ormNames: string[], results: BenchmarkResult[]): Benchmark
 }
 
 async function runAllBenchmarks(): Promise<void> {
-  const releasedOrms = Object.keys(orms).filter((orm) => !unreleasedOrms.includes(orm));
+  const allOrms = Object.keys(orms);
   const cli = await parseCliArguments(
     "benchmark",
     {},
     {
       orm: enumArrayArgument({
-        description: `orms to run (${Object.keys(orms).join(", ")})`,
-        // This has no `defaultValue`, because the default depends on `--save` (see `allOrms`).
-        validValues: Object.keys(orms),
+        description: `ORMs and drivers to run (${allOrms.join(", ")})`,
+        validValues: allOrms,
       }),
       op: enumArrayArgument({
         description: "operations to run (" + Object.keys(operations).join(", ") + ")",
@@ -379,7 +372,7 @@ async function runAllBenchmarks(): Promise<void> {
       latency: numberArgument({ description: "latency of SQL operation in millis", defaultValue: 2 }),
       save: booleanArgument({
         character: "s",
-        description: "run every released orm and operation, and publish the results to docs/",
+        description: "run every ORM, driver and operation, and publish the results to docs/",
       }),
     },
     { expectOperands: false },
@@ -391,8 +384,8 @@ async function runAllBenchmarks(): Promise<void> {
   }
 
   // Visitors can add the drivers to the table on the GitHub Pages site, so `--save` includes them.
-  const allOrms = cli.args.save ? releasedOrms : releasedOrms.filter((orm) => !drivers.includes(orm));
-  const ormNames = cli.args.orm?.length ? cli.args.orm : allOrms;
+  const defaults = cli.args.save ? allOrms : allOrms.filter((orm) => !drivers.includes(orm));
+  const ormNames = cli.args.orm?.length ? cli.args.orm : defaults;
   const ops = cli.args.op && cli.args.op.length > 0 ? cli.args.op : Object.keys(operations);
   // cli.args.size is `number[]` but I expected `number[] | undefined` b/c it doesn't have a default
   const sizes = cli.args.size && cli.args.size.length > 0 ? cli.args.size : undefined;

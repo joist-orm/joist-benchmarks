@@ -20,8 +20,7 @@
  */
 
 /**
- * An ORM's library and installed version. `headline` is true for the README's ORMs, which are also the page's
- * default columns.
+ * An ORM's library and installed version. `headline` marks the stable versions in the README.
  *
  * @typedef {{ library: string, version: string, headline: boolean }} OrmInfo
  */
@@ -120,7 +119,7 @@ export function buildTable(results, orms, sortBy = "total") {
 }
 
 /**
- * Returns the ORMs that the README and the page's default view show.
+ * Returns the ORM keys for the README's columns.
  *
  * @param {Results} results
  * @returns {string[]}
@@ -128,6 +127,8 @@ export function buildTable(results, orms, sortBy = "total") {
 export function headlineOrms(results) {
   return Object.keys(results.orms).filter((orm) => results.orms[orm].headline);
 }
+
+export const drivers = ["node_pg", "postgres_js", "postgrejs"];
 
 /**
  * Lists every row that can sort the table.

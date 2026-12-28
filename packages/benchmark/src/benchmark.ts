@@ -40,6 +40,9 @@ type OrmConfig = {
  *
  * `workspace` and `library` tell us which installed version each ORM ran with. `headline` marks the latest
  * stable version of each ORM, because the README only has room for these.
+ *
+ * The `_preload` entries run the same Joist version with its `JsonAggregatePreloader` plugin, which loads an entity
+ * and its relations in one query.
  */
 const orms: Record<string, OrmConfig> = {
   // Low level drivers
@@ -108,7 +111,7 @@ const orms: Record<string, OrmConfig> = {
     workspace: "benchmark-joist-next",
     library: "joist-orm",
   },
-  joist_next_pre: {
+  joist_next_preload: {
     getContext: joist_next.getContextPreload,
     getOperations: joist_next.getOperations,
     workspace: "benchmark-joist-next",
@@ -127,7 +130,7 @@ const orms: Record<string, OrmConfig> = {
     library: "joist-orm",
     headline: true,
   },
-  joist_v2_pre: {
+  joist_v2_preload: {
     getContext: joist_v2.getContextPreload,
     getOperations: joist_v2.getOperations,
     workspace: "benchmark-joist-v2",
@@ -139,7 +142,7 @@ const orms: Record<string, OrmConfig> = {
 const drivers = ["node_pg", "postgres_js", "postgrejs"];
 // We only use these to benchmark an unreleased version of Joist, so normal runs and --save both skip them.
 // To run them, pass --orm.
-const unreleasedOrms = ["joist_next", "joist_next_pre"];
+const unreleasedOrms = ["joist_next", "joist_next_preload"];
 
 const sql = postgres(getDatabaseUrl("driver"));
 
@@ -233,7 +236,8 @@ function displayResults(results: Results): void {
   const table = new Table({
     head: ["Operation", "Size", "Description", ...ormNames.map((orm) => colors.cyan(orm))],
     colAligns: ["left", "right", "left", ...ormNames.map(() => "center" as const)],
-    colWidths: [15, 6, 50, ...ormNames.map(() => 17)],
+    // The longest name, `joist_next_preload`, needs 18 characters and 2 of padding.
+    colWidths: [15, 6, 50, ...ormNames.map(() => 20)],
     wordWrap: true,
   });
 

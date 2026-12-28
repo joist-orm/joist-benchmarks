@@ -105,7 +105,7 @@ yarn benchmark --orm joist joist_v2 --op bulkCreate
 yarn benchmark --save
 ```
 
-This runs every released ORM and driver, and overwrites `docs/results.json` and `docs/results.svg`. Commit both files: the README shows the SVG, and GitHub Pages serves the full table from `docs/` on `main`. It skips `joist_next` and `joist_next_pre`, which benchmark an unreleased version of Joist. To run those, pass `--orm joist_next joist_next_pre` without `--save`.
+This runs every released ORM and driver, and overwrites `docs/results.json` and `docs/results.svg`. Commit both files: the README shows the SVG, and GitHub Pages serves the full table from `docs/` on `main`. It skips `joist_next` and `joist_next_preload`, which benchmark an unreleased version of Joist. To run those, pass `--orm joist_next joist_next_preload` without `--save`.
 
 To view the full table locally, run `npx serve docs`. Browsers block the page's scripts if you open `index.html` as a file.
 

@@ -10,7 +10,7 @@ Run it explicitly alongside the released version:
 yarn benchmark --orm joist_v2 joist_next --latency 0
 ```
 
-`joist_next` and `joist_next_pre` are excluded from default benchmark runs.
+`joist_next` and `joist_next_preload` are excluded from default benchmark runs.
 
 To update to the newest `next` release and regenerate the entities, run:
 

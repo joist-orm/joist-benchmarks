@@ -58,7 +58,7 @@
       "version": "2.5.0",
       "headline": true
     },
-    "joist_v2_pre": {
+    "joist_v2_preload": {
       "library": "joist-orm",
       "version": "2.5.0",
       "headline": false
@@ -125,7 +125,7 @@
           "queries": 7,
           "chars": 1550
         },
-        "joist_v2_pre": {
+        "joist_v2_preload": {
           "ms": 11.33,
           "queries": 7,
           "chars": 1550
@@ -192,7 +192,7 @@
           "queries": 7,
           "chars": 1550
         },
-        "joist_v2_pre": {
+        "joist_v2_preload": {
           "ms": 27.55,
           "queries": 7,
           "chars": 1550
@@ -254,7 +254,7 @@
           "queries": 7,
           "chars": 1550
         },
-        "joist_v2_pre": {
+        "joist_v2_preload": {
           "ms": 201.12,
           "queries": 7,
           "chars": 1550
@@ -321,7 +321,7 @@
           "queries": 5,
           "chars": 380
         },
-        "joist_v2_pre": {
+        "joist_v2_preload": {
           "ms": 11.63,
           "queries": 1,
           "chars": 714
@@ -388,7 +388,7 @@
           "queries": 5,
           "chars": 380
         },
-        "joist_v2_pre": {
+        "joist_v2_preload": {
           "ms": 15.4,
           "queries": 1,
           "chars": 714
@@ -450,7 +450,7 @@
           "queries": 5,
           "chars": 380
         },
-        "joist_v2_pre": {
+        "joist_v2_preload": {
           "ms": 49.3,
           "queries": 1,
           "chars": 714
@@ -517,7 +517,7 @@
           "queries": 2,
           "chars": 194
         },
-        "joist_v2_pre": {
+        "joist_v2_preload": {
           "ms": 5.27,
           "queries": 2,
           "chars": 194
@@ -584,7 +584,7 @@
           "queries": 2,
           "chars": 379
         },
-        "joist_v2_pre": {
+        "joist_v2_preload": {
           "ms": 6.11,
           "queries": 2,
           "chars": 379
@@ -646,7 +646,7 @@
           "queries": 2,
           "chars": 379
         },
-        "joist_v2_pre": {
+        "joist_v2_preload": {
           "ms": 8.55,
           "queries": 2,
           "chars": 379
@@ -713,7 +713,7 @@
           "queries": 3,
           "chars": 357
         },
-        "joist_v2_pre": {
+        "joist_v2_preload": {
           "ms": 7.64,
           "queries": 3,
           "chars": 357
@@ -780,7 +780,7 @@
           "queries": 3,
           "chars": 357
         },
-        "joist_v2_pre": {
+        "joist_v2_preload": {
           "ms": 7.6,
           "queries": 3,
           "chars": 357
@@ -847,7 +847,7 @@
           "queries": 3,
           "chars": 357
         },
-        "joist_v2_pre": {
+        "joist_v2_preload": {
           "ms": 8.51,
           "queries": 3,
           "chars": 357
@@ -914,7 +914,7 @@
           "queries": 3,
           "chars": 357
         },
-        "joist_v2_pre": {
+        "joist_v2_preload": {
           "ms": 17.33,
           "queries": 3,
           "chars": 357
@@ -981,7 +981,7 @@
           "queries": 2,
           "chars": 136
         },
-        "joist_v2_pre": {
+        "joist_v2_preload": {
           "ms": 4.88,
           "queries": 2,
           "chars": 136
@@ -1048,7 +1048,7 @@
           "queries": 2,
           "chars": 136
         },
-        "joist_v2_pre": {
+        "joist_v2_preload": {
           "ms": 5.49,
           "queries": 2,
           "chars": 136
@@ -1110,7 +1110,7 @@
           "queries": 2,
           "chars": 136
         },
-        "joist_v2_pre": {
+        "joist_v2_preload": {
           "ms": 8.22,
           "queries": 2,
           "chars": 136

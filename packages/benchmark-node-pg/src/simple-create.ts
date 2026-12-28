@@ -5,24 +5,26 @@ export const simpleCreate: NodePgOperation = {
     await cleanDatabase(ctx);
   },
 
-  async run({ pool, seedData }) {
+  async run(ctx) {
+    const { pool, seedData } = ctx;
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
 
-      // Only insert authors (1, 10, or 100)
+      // The driver rejects a reused statement name if a different batch size changes the SQL.
       if (seedData.authors.length > 0) {
-        const authorValues: any[] = [];
+        const authorValues: (number | string)[] = [];
         const authorPlaceholders: string[] = [];
         seedData.authors.forEach((author, i) => {
           const offset = i * 4;
           authorPlaceholders.push(`($${offset + 1}, $${offset + 2}, $${offset + 3}, $${offset + 4})`);
           authorValues.push(author.id, author.firstName, author.lastName, author.email);
         });
-        await client.query(
-          `INSERT INTO author (id, first_name, last_name, email) VALUES ${authorPlaceholders.join(", ")}`,
-          authorValues,
-        );
+        await client.query({
+          name: `insert-authors-${authorPlaceholders.length}`,
+          text: `INSERT INTO author (id, first_name, last_name, email) VALUES ${authorPlaceholders.join(", ")}`,
+          values: authorValues,
+        });
       }
 
       await client.query("COMMIT");

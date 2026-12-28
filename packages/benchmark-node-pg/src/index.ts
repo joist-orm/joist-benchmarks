@@ -16,7 +16,7 @@ export function getOperations(): AllOperations<NodePgContext> {
 }
 
 export async function getContext(): Promise<Pick<NodePgContext, "pool" | "shutdown">> {
-  const pool = new Pool({ connectionString: getDatabaseUrl("node_pg") });
+  const pool = new Pool({ connectionString: getDatabaseUrl("node_pg"), pipeline: true });
   return { pool, shutdown: () => pool.end() };
 }
 

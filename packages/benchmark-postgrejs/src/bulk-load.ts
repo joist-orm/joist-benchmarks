@@ -9,13 +9,14 @@ export const bulkLoad: PostgrejsOperation = {
 
   async run(ctx) {
     const { pool } = ctx;
-    // Fetch all authors + books + reviews / tags
-    // Using multiple queries and stitching together like most ORMs do
-    const authors = await pool.query("SELECT id, first_name FROM author ORDER BY id");
-    const books = await pool.query("SELECT id, author_id, title FROM book ORDER BY id");
-    const reviews = await pool.query("SELECT book_id, rating FROM book_review ORDER BY id");
-    const tags = await pool.query("SELECT id, name FROM tag ORDER BY id");
-    const bookTags = await pool.query("SELECT bt.book_id, bt.tag_id FROM book_tag bt ORDER BY bt.book_id, bt.tag_id");
+    // Each query reads its entire table, so we can start all five before joining the rows in memory.
+    const [authors, books, reviews, tags, bookTags] = await Promise.all([
+      pool.query("SELECT id, first_name FROM author ORDER BY id"),
+      pool.query("SELECT id, author_id, title FROM book ORDER BY id"),
+      pool.query("SELECT book_id, rating FROM book_review ORDER BY id"),
+      pool.query("SELECT id, name FROM tag ORDER BY id"),
+      pool.query("SELECT bt.book_id, bt.tag_id FROM book_tag bt ORDER BY bt.book_id, bt.tag_id"),
+    ]);
 
     // Build the nested structure (simulating what ORMs do when hydrating)
     const tagMap = new Map(tags.rows!.map((t: any) => [t.id, t]));

@@ -31,12 +31,14 @@
     "@prisma/orm-toolchain": "8.0.1",
     "pg": "^8.23.1",
     "seed-data": "workspace:^",
-    "temporal-polyfill": "^1.0.8"
+    "temporal-polyfill": "^1.0.9"
   },
   "devDependencies": {
-    "@types/node": "^22.19.11",
+    "@prisma/cli-engine": "0.12.5",
+    "@prisma/management-api-sdk": "1.129.0",
+    "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "prisma": "8.0.1",
-    "typescript": "^5.9.3"
+    "typescript": "^7.1.2"
   }
 }

@@ -21,11 +21,11 @@
   },
   "scripts": {
     "build": "tsc",
-    "benchmark": "SWCRC=true node --conditions=@source --import @swc-node/register/esm-register --enable-source-maps src/benchmark.ts",
+    "benchmark": "TSX_TSCONFIG_PATH=../../tsconfig-base.json node --conditions=@source --import tsx --enable-source-maps src/benchmark.ts",
     "pipeline": "node --expose-gc --import tsx --conditions=@source src/pipeline.ts"
   },
   "dependencies": {
-    "@cloud-copilot/cli": "^0.2.28",
+    "@cloud-copilot/cli": "^0.2.66",
     "benchmark-drizzle": "workspace:^",
     "benchmark-joist-next": "workspace:^",
     "benchmark-joist-v1": "workspace:^",
@@ -46,9 +46,7 @@
     "seed-data": "workspace:^"
   },
   "devDependencies": {
-    "@swc-node/register": "^1.11.1",
-    "@swc/core": "^1.15.11",
-    "@types/node": "^22.19.11",
-    "typescript": "^5.9.3"
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
   }
 }

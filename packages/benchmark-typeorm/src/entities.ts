@@ -13,18 +13,19 @@ import {
   PrimaryColumn,
 } from "typeorm";
 
+// tsx omits decorator metadata, so TypeORM needs explicit column types for these entities.
 @Entity("author")
 export class Author {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column({ name: "first_name" })
+  @Column({ name: "first_name", type: "text" })
   firstName!: string;
 
-  @Column({ name: "last_name" })
+  @Column({ name: "last_name", type: "text" })
   lastName!: string;
 
-  @Column({ unique: true })
+  @Column({ unique: true, type: "text" })
   email!: string;
 
   @OneToMany(() => Book, (book) => book.author)
@@ -42,10 +43,10 @@ export class Book {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column()
+  @Column("text")
   title!: string;
 
-  @Column({ name: "author_id" })
+  @Column({ name: "author_id", type: "integer" })
   @Index()
   authorId!: number;
 
@@ -56,7 +57,7 @@ export class Book {
   @Column({ nullable: true, type: "timestamp with time zone" })
   published!: Date | null;
 
-  @Column({ default: 0 })
+  @Column({ default: 0, type: "integer" })
   pages!: number;
 
   @OneToMany(() => BookReview, (review) => review.book)
@@ -82,7 +83,7 @@ export class BookReview {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column({ name: "book_id" })
+  @Column({ name: "book_id", type: "integer" })
   @Index()
   bookId!: number;
 
@@ -90,7 +91,7 @@ export class BookReview {
   @JoinColumn({ name: "book_id" })
   book!: Book;
 
-  @Column()
+  @Column("integer")
   rating!: number;
 
   @Column({ nullable: true, type: "text" })
@@ -108,7 +109,7 @@ export class Tag {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column({ unique: true })
+  @Column({ unique: true, type: "text" })
   name!: string;
 
   @ManyToMany(() => Book, (book) => book.tags)
@@ -123,9 +124,9 @@ export class Tag {
 
 @Entity("book_tag")
 export class BookTag {
-  @PrimaryColumn({ name: "book_id" })
+  @PrimaryColumn({ name: "book_id", type: "integer" })
   bookId!: number;
 
-  @PrimaryColumn({ name: "tag_id" })
+  @PrimaryColumn({ name: "tag_id", type: "integer" })
   tagId!: number;
 }

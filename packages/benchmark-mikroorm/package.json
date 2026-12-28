@@ -32,7 +32,7 @@
     "seed-data": "workspace:^"
   },
   "devDependencies": {
-    "@types/node": "^22.19.11",
-    "typescript": "^5.9.3"
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
   }
 }

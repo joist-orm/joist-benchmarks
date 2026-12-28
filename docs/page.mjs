@@ -313,11 +313,11 @@ function writeView(results, view) {
 }
 
 /**
- * Returns the default columns for the interactive table: the README's ORMs plus Joist Next configurations.
+ * Returns the README's ORMs plus Joist Next. Visitors can select the preload variants with “Joist all”.
  * @param {Results} results
  */
 function latestVersions(results) {
-  return Object.keys(results.orms).filter((orm) => results.orms[orm].headline || orm.startsWith("joist_next"));
+  return Object.keys(results.orms).filter((orm) => results.orms[orm].headline || orm === "joist_next");
 }
 
 /** @param {string} id */

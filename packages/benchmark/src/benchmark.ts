@@ -53,6 +53,12 @@ const orms: Record<string, OrmConfig> = {
     workspace: "benchmark-node-pg",
     library: "pg",
   },
+  node_pg_serial: {
+    getContext: () => node_pg.getContext(false),
+    getOperations: node_pg.getOperations,
+    workspace: "benchmark-node-pg",
+    library: "pg",
+  },
   postgres_js: {
     getContext: postgres_js.getContext,
     getOperations: postgres_js.getOperations,
@@ -61,6 +67,12 @@ const orms: Record<string, OrmConfig> = {
   },
   postgrejs: {
     getContext: postgrejs.getContext,
+    getOperations: postgrejs.getOperations,
+    workspace: "benchmark-postgrejs",
+    library: "postgrejs",
+  },
+  postgrejs_serial: {
+    getContext: () => postgrejs.getContext(false),
     getOperations: postgrejs.getOperations,
     workspace: "benchmark-postgrejs",
     library: "postgrejs",

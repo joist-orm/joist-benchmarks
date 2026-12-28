@@ -96,7 +96,7 @@ export const bulkCreate: PostgrejsOperation = {
         });
       }
 
-      await conn.pipeline(inserts);
+      await Promise.all(inserts.map((insert) => conn.query(insert.sql, { params: insert.params })));
       await conn.query("COMMIT", { prepare: false });
     } catch (e) {
       await conn.query("ROLLBACK");

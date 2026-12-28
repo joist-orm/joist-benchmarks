@@ -72,6 +72,16 @@
       "library": "joist-orm",
       "version": "2.5.0",
       "headline": false
+    },
+    "node_pg_serial": {
+      "library": "pg",
+      "version": "8.23.1",
+      "headline": false
+    },
+    "postgrejs_serial": {
+      "library": "postgrejs",
+      "version": "3.18.2",
+      "headline": false
     }
   },
   "rows": [
@@ -81,7 +91,7 @@
       "description": "Creates 1 authors, 10 books, 100 reviews, 50 tags",
       "orms": {
         "node_pg": {
-          "ms": 8.86,
+          "ms": 9.17,
           "queries": 7,
           "chars": 3740
         },
@@ -91,7 +101,7 @@
           "chars": 3183
         },
         "postgrejs": {
-          "ms": 10.5,
+          "ms": 10.6,
           "queries": 7,
           "chars": 3740
         },
@@ -149,6 +159,16 @@
           "ms": 11.77,
           "queries": 7,
           "chars": 1550
+        },
+        "node_pg_serial": {
+          "ms": 18.99,
+          "queries": 7,
+          "chars": 3740
+        },
+        "postgrejs_serial": {
+          "ms": 18.33,
+          "queries": 7,
+          "chars": 3740
         }
       }
     },
@@ -158,7 +178,7 @@
       "description": "Creates 10 authors, 100 books, 1000 reviews, 500 tags",
       "orms": {
         "node_pg": {
-          "ms": 18.69,
+          "ms": 18.81,
           "queries": 7,
           "chars": 39947
         },
@@ -168,7 +188,7 @@
           "chars": 34324
         },
         "postgrejs": {
-          "ms": 19.72,
+          "ms": 19.58,
           "queries": 7,
           "chars": 39947
         },
@@ -226,6 +246,16 @@
           "ms": 28.04,
           "queries": 7,
           "chars": 1550
+        },
+        "node_pg_serial": {
+          "ms": 30.85,
+          "queries": 7,
+          "chars": 39947
+        },
+        "postgrejs_serial": {
+          "ms": 35.16,
+          "queries": 7,
+          "chars": 39947
         }
       }
     },
@@ -235,7 +265,7 @@
       "description": "Creates 100 authors, 1000 books, 10000 reviews, 5000 tags",
       "orms": {
         "node_pg": {
-          "ms": 110.86,
+          "ms": 108.88,
           "queries": 7,
           "chars": 447031
         },
@@ -245,7 +275,7 @@
           "chars": 391548
         },
         "postgrejs": {
-          "ms": 119.84,
+          "ms": 115.43,
           "queries": 8,
           "chars": 438745
         },
@@ -303,6 +333,16 @@
           "ms": 203.73,
           "queries": 7,
           "chars": 1550
+        },
+        "node_pg_serial": {
+          "ms": 124.82,
+          "queries": 7,
+          "chars": 447031
+        },
+        "postgrejs_serial": {
+          "ms": 140.97,
+          "queries": 8,
+          "chars": 438745
         }
       }
     },
@@ -312,7 +352,7 @@
       "description": "Loads 1 authors, 10 books, 100 reviews, 50 tags",
       "orms": {
         "node_pg": {
-          "ms": 2.95,
+          "ms": 3.23,
           "queries": 5,
           "chars": 257
         },
@@ -322,7 +362,7 @@
           "chars": 269
         },
         "postgrejs": {
-          "ms": 4.85,
+          "ms": 4.93,
           "queries": 5,
           "chars": 257
         },
@@ -380,6 +420,16 @@
           "ms": 10.59,
           "queries": 1,
           "chars": 714
+        },
+        "node_pg_serial": {
+          "ms": 2.9,
+          "queries": 5,
+          "chars": 257
+        },
+        "postgrejs_serial": {
+          "ms": 5.1,
+          "queries": 5,
+          "chars": 257
         }
       }
     },
@@ -389,7 +439,7 @@
       "description": "Loads 10 authors, 100 books, 1000 reviews, 500 tags",
       "orms": {
         "node_pg": {
-          "ms": 3.52,
+          "ms": 3.45,
           "queries": 5,
           "chars": 257
         },
@@ -399,7 +449,7 @@
           "chars": 269
         },
         "postgrejs": {
-          "ms": 4.34,
+          "ms": 4.41,
           "queries": 5,
           "chars": 257
         },
@@ -457,6 +507,16 @@
           "ms": 14.77,
           "queries": 1,
           "chars": 714
+        },
+        "node_pg_serial": {
+          "ms": 3.34,
+          "queries": 5,
+          "chars": 257
+        },
+        "postgrejs_serial": {
+          "ms": 4.44,
+          "queries": 5,
+          "chars": 257
         }
       }
     },
@@ -466,7 +526,7 @@
       "description": "Loads 100 authors, 1000 books, 10000 reviews, 5000 tags",
       "orms": {
         "node_pg": {
-          "ms": 9.48,
+          "ms": 9.76,
           "queries": 5,
           "chars": 257
         },
@@ -476,7 +536,7 @@
           "chars": 269
         },
         "postgrejs": {
-          "ms": 7.55,
+          "ms": 7.21,
           "queries": 5,
           "chars": 257
         },
@@ -534,6 +594,16 @@
           "ms": 55.43,
           "queries": 1,
           "chars": 714
+        },
+        "node_pg_serial": {
+          "ms": 8.91,
+          "queries": 5,
+          "chars": 257
+        },
+        "postgrejs_serial": {
+          "ms": 7.85,
+          "queries": 5,
+          "chars": 257
         }
       }
     },
@@ -543,7 +613,7 @@
       "description": "Loads 1 authors and performs 1 find operations in an async map to find reviews with specific ratings",
       "orms": {
         "node_pg": {
-          "ms": 4.82,
+          "ms": 4.83,
           "queries": 2,
           "chars": 190
         },
@@ -553,7 +623,7 @@
           "chars": 186
         },
         "postgrejs": {
-          "ms": 4.87,
+          "ms": 6.02,
           "queries": 2,
           "chars": 178
         },
@@ -611,6 +681,16 @@
           "ms": 6.36,
           "queries": 2,
           "chars": 194
+        },
+        "node_pg_serial": {
+          "ms": 4.76,
+          "queries": 2,
+          "chars": 190
+        },
+        "postgrejs_serial": {
+          "ms": 6.27,
+          "queries": 2,
+          "chars": 178
         }
       }
     },
@@ -620,7 +700,7 @@
       "description": "Loads 10 authors and performs 10 find operations in an async map to find reviews with specific ratings",
       "orms": {
         "node_pg": {
-          "ms": 6.02,
+          "ms": 6.07,
           "queries": 11,
           "chars": 1495
         },
@@ -630,7 +710,7 @@
           "chars": 1455
         },
         "postgrejs": {
-          "ms": 7.2,
+          "ms": 6.89,
           "queries": 11,
           "chars": 1375
         },
@@ -688,6 +768,16 @@
           "ms": 6.12,
           "queries": 2,
           "chars": 379
+        },
+        "node_pg_serial": {
+          "ms": 25.96,
+          "queries": 11,
+          "chars": 1495
+        },
+        "postgrejs_serial": {
+          "ms": 6.26,
+          "queries": 11,
+          "chars": 1375
         }
       }
     },
@@ -697,7 +787,7 @@
       "description": "Loads 100 authors and performs 100 find operations in an async map to find reviews with specific ratings",
       "orms": {
         "node_pg": {
-          "ms": 7.83,
+          "ms": 12.45,
           "queries": 101,
           "chars": 14545
         },
@@ -707,7 +797,7 @@
           "chars": 14145
         },
         "postgrejs": {
-          "ms": 8.54,
+          "ms": 8.24,
           "queries": 101,
           "chars": 13345
         },
@@ -765,6 +855,16 @@
           "ms": 8.93,
           "queries": 2,
           "chars": 379
+        },
+        "node_pg_serial": {
+          "ms": 245.03,
+          "queries": 101,
+          "chars": 14545
+        },
+        "postgrejs_serial": {
+          "ms": 32.01,
+          "queries": 101,
+          "chars": 13345
         }
       }
     },
@@ -774,7 +874,7 @@
       "description": "Creates 1 authors",
       "orms": {
         "node_pg": {
-          "ms": 6.99,
+          "ms": 7.08,
           "queries": 3,
           "chars": 88
         },
@@ -784,7 +884,7 @@
           "chars": 88
         },
         "postgrejs": {
-          "ms": 7.2,
+          "ms": 7.27,
           "queries": 3,
           "chars": 88
         },
@@ -842,6 +942,16 @@
           "ms": 7.37,
           "queries": 3,
           "chars": 357
+        },
+        "node_pg_serial": {
+          "ms": 6.94,
+          "queries": 3,
+          "chars": 88
+        },
+        "postgrejs_serial": {
+          "ms": 7.13,
+          "queries": 3,
+          "chars": 88
         }
       }
     },
@@ -851,7 +961,7 @@
       "description": "Creates 10 authors",
       "orms": {
         "node_pg": {
-          "ms": 7.38,
+          "ms": 7.07,
           "queries": 3,
           "chars": 281
         },
@@ -861,7 +971,7 @@
           "chars": 245
         },
         "postgrejs": {
-          "ms": 7.06,
+          "ms": 7.62,
           "queries": 3,
           "chars": 281
         },
@@ -919,6 +1029,16 @@
           "ms": 7.89,
           "queries": 3,
           "chars": 357
+        },
+        "node_pg_serial": {
+          "ms": 7.05,
+          "queries": 3,
+          "chars": 281
+        },
+        "postgrejs_serial": {
+          "ms": 7.27,
+          "queries": 3,
+          "chars": 281
         }
       }
     },
@@ -928,7 +1048,7 @@
       "description": "Creates 100 authors",
       "orms": {
         "node_pg": {
-          "ms": 7.61,
+          "ms": 7.35,
           "queries": 3,
           "chars": 2562
         },
@@ -938,7 +1058,7 @@
           "chars": 2166
         },
         "postgrejs": {
-          "ms": 7.99,
+          "ms": 8.68,
           "queries": 3,
           "chars": 2562
         },
@@ -996,6 +1116,16 @@
           "ms": 8.44,
           "queries": 3,
           "chars": 357
+        },
+        "node_pg_serial": {
+          "ms": 7.37,
+          "queries": 3,
+          "chars": 2562
+        },
+        "postgrejs_serial": {
+          "ms": 8.12,
+          "queries": 3,
+          "chars": 2562
         }
       }
     },
@@ -1005,7 +1135,7 @@
       "description": "Creates 1000 authors",
       "orms": {
         "node_pg": {
-          "ms": 10.74,
+          "ms": 11.34,
           "queries": 3,
           "chars": 28963
         },
@@ -1015,7 +1145,7 @@
           "chars": 24967
         },
         "postgrejs": {
-          "ms": 12.09,
+          "ms": 12.5,
           "queries": 3,
           "chars": 28963
         },
@@ -1073,6 +1203,16 @@
           "ms": 16.91,
           "queries": 3,
           "chars": 357
+        },
+        "node_pg_serial": {
+          "ms": 10.37,
+          "queries": 3,
+          "chars": 28963
+        },
+        "postgrejs_serial": {
+          "ms": 12.82,
+          "queries": 3,
+          "chars": 28963
         }
       }
     },
@@ -1082,7 +1222,7 @@
       "description": "Loads 1 authors and each author's books individually in a loop",
       "orms": {
         "node_pg": {
-          "ms": 4.66,
+          "ms": 4.8,
           "queries": 2,
           "chars": 76
         },
@@ -1092,7 +1232,7 @@
           "chars": 76
         },
         "postgrejs": {
-          "ms": 4.84,
+          "ms": 5.24,
           "queries": 2,
           "chars": 76
         },
@@ -1150,6 +1290,16 @@
           "ms": 5.1,
           "queries": 2,
           "chars": 136
+        },
+        "node_pg_serial": {
+          "ms": 4.68,
+          "queries": 2,
+          "chars": 76
+        },
+        "postgrejs_serial": {
+          "ms": 5.2,
+          "queries": 2,
+          "chars": 76
         }
       }
     },
@@ -1159,7 +1309,7 @@
       "description": "Loads 10 authors and each author's books individually in a loop",
       "orms": {
         "node_pg": {
-          "ms": 4.88,
+          "ms": 4.96,
           "queries": 11,
           "chars": 463
         },
@@ -1169,7 +1319,7 @@
           "chars": 463
         },
         "postgrejs": {
-          "ms": 6.66,
+          "ms": 6.59,
           "queries": 11,
           "chars": 463
         },
@@ -1227,6 +1377,16 @@
           "ms": 5.84,
           "queries": 2,
           "chars": 136
+        },
+        "node_pg_serial": {
+          "ms": 25.48,
+          "queries": 11,
+          "chars": 463
+        },
+        "postgrejs_serial": {
+          "ms": 6.76,
+          "queries": 11,
+          "chars": 463
         }
       }
     },
@@ -1236,7 +1396,7 @@
       "description": "Loads 100 authors and each author's books individually in a loop",
       "orms": {
         "node_pg": {
-          "ms": 7.16,
+          "ms": 6.92,
           "queries": 101,
           "chars": 4333
         },
@@ -1246,7 +1406,7 @@
           "chars": 4333
         },
         "postgrejs": {
-          "ms": 8.88,
+          "ms": 8.06,
           "queries": 101,
           "chars": 4333
         },
@@ -1304,6 +1464,16 @@
           "ms": 9.15,
           "queries": 2,
           "chars": 136
+        },
+        "node_pg_serial": {
+          "ms": 236.24,
+          "queries": 101,
+          "chars": 4333
+        },
+        "postgrejs_serial": {
+          "ms": 33.18,
+          "queries": 101,
+          "chars": 4333
         }
       }
     }

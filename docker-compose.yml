@@ -17,7 +17,7 @@ services:
       - "shared_preload_libraries=pg_stat_statements"
       - "-c"
       - "pg_stat_statements.track=all"
-      # Every ORM keeps its own connection pool open for the whole run. Together, the 14 ORMs and drivers in
+      # Each configuration keeps its own connection pool open for the whole run. Together, the pools in
       # `yarn benchmark --save` need more than Postgres's default limit of 100 connections.
       - "-c"
       - "max_connections=300"

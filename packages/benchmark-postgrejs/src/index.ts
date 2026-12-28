@@ -13,7 +13,8 @@ export function getOperations(): AllOperations<PostgrejsContext> {
   return { bulkCreate, bulkLoad, simpleCreate, loadInLoop, findInLoop };
 }
 
-export async function getContext(): Promise<Pick<PostgrejsContext, "pool" | "shutdown">> {
+/** Use the same pipeline setting for pooled reads and the transaction's inserts. */
+export async function getContext(pipeline = true): Promise<Pick<PostgrejsContext, "pool" | "shutdown">> {
   const pool = new Pool({
     host: "localhost",
     port: 5432,
@@ -22,7 +23,7 @@ export async function getContext(): Promise<Pick<PostgrejsContext, "pool" | "shu
     database: "benchmark",
     applicationName: "postgrejs",
     objectRows: true,
-    pipeline: true,
+    pipeline,
     min: 1,
     max: 10,
     // This causes extra statements to be issued

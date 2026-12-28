@@ -134,13 +134,13 @@
           },
           {
             "calls": 1,
-            "chars": 36,
-            "html": "<span class=\"hljs-keyword\">SELECT</span> id, <span class=\"hljs-type\">name</span> <span class=\"hljs-keyword\">FROM</span> tag <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+            "chars": 51,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> book_id, rating <span class=\"hljs-keyword\">FROM</span> book_review <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
           },
           {
             "calls": 1,
-            "chars": 51,
-            "html": "<span class=\"hljs-keyword\">SELECT</span> book_id, rating <span class=\"hljs-keyword\">FROM</span> book_review <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+            "chars": 36,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, <span class=\"hljs-type\">name</span> <span class=\"hljs-keyword\">FROM</span> tag <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
           },
           {
             "calls": 1,
@@ -730,7 +730,7 @@
   "postgrejs": {
     "bulkCreate": {
       "path": "packages/benchmark-postgrejs/src/bulk-create.ts",
-      "html": "<span class=\"hljs-keyword\">async</span> <span class=\"hljs-title function_\">run</span>(<span class=\"hljs-params\">ctx</span>) {\n  <span class=\"hljs-keyword\">const</span> { pool, seedData } = ctx;\n  <span class=\"hljs-keyword\">const</span> conn = <span class=\"hljs-keyword\">await</span> pool.<span class=\"hljs-title function_\">acquire</span>();\n\n  <span class=\"hljs-keyword\">try</span> {\n    <span class=\"hljs-comment\">// Keep BEGIN and COMMIT unprepared so pg_stat_statements counts both.</span>\n    <span class=\"hljs-keyword\">await</span> conn.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;BEGIN&quot;</span>, { <span class=\"hljs-attr\">prepare</span>: <span class=\"hljs-literal\">false</span> });\n\n    <span class=\"hljs-comment\">// PostgreSQL executes pipelined inserts in order, so insert parents before their children.</span>\n    <span class=\"hljs-keyword\">const</span> inserts = [];\n\n    <span class=\"hljs-comment\">// Insert authors</span>\n    <span class=\"hljs-keyword\">if</span> (seedData.<span class=\"hljs-property\">authors</span>.<span class=\"hljs-property\">length</span> &gt; <span class=\"hljs-number\">0</span>) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">authorValues</span>: (<span class=\"hljs-built_in\">number</span> | <span class=\"hljs-built_in\">string</span>)[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">authorPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      seedData.<span class=\"hljs-property\">authors</span>.<span class=\"hljs-title function_\">forEach</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">author, i</span>) =&gt;</span> {\n        <span class=\"hljs-keyword\">const</span> offset = i * <span class=\"hljs-number\">4</span>;\n        authorPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">3</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">4</span>}</span>)`</span>);\n        authorValues.<span class=\"hljs-title function_\">push</span>(author.<span class=\"hljs-property\">id</span>, author.<span class=\"hljs-property\">firstName</span>, author.<span class=\"hljs-property\">lastName</span>, author.<span class=\"hljs-property\">email</span>);\n      });\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">sql</span>: <span class=\"hljs-string\">`INSERT INTO author (id, first_name, last_name, email) VALUES <span class=\"hljs-subst\">${authorPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">params</span>: authorValues,\n      });\n    }\n\n    <span class=\"hljs-comment\">// Insert books</span>\n    <span class=\"hljs-keyword\">if</span> (seedData.<span class=\"hljs-property\">books</span>.<span class=\"hljs-property\">length</span> &gt; <span class=\"hljs-number\">0</span>) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">bookValues</span>: (<span class=\"hljs-built_in\">number</span> | <span class=\"hljs-built_in\">string</span> | <span class=\"hljs-title class_\">Date</span> | <span class=\"hljs-literal\">null</span>)[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">bookPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      seedData.<span class=\"hljs-property\">books</span>.<span class=\"hljs-title function_\">forEach</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">book, i</span>) =&gt;</span> {\n        <span class=\"hljs-keyword\">const</span> offset = i * <span class=\"hljs-number\">5</span>;\n        bookPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">3</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">4</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">5</span>}</span>)`</span>);\n        bookValues.<span class=\"hljs-title function_\">push</span>(\n          book.<span class=\"hljs-property\">id</span>,\n          book.<span class=\"hljs-property\">title</span>,\n          book.<span class=\"hljs-property\">authorId</span>,\n          book.<span class=\"hljs-property\">published</span> ? <span class=\"hljs-keyword\">new</span> <span class=\"hljs-title class_\">Date</span>(book.<span class=\"hljs-property\">published</span>) : <span class=\"hljs-literal\">null</span>,\n          book.<span class=\"hljs-property\">pages</span>,\n        );\n      });\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">sql</span>: <span class=\"hljs-string\">`INSERT INTO book (id, title, author_id, published, pages) VALUES <span class=\"hljs-subst\">${bookPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">params</span>: bookValues,\n      });\n    }\n\n    <span class=\"hljs-comment\">// PostgreJS encodes the parameter count as a signed 16-bit integer. Each review needs four parameters.</span>\n    <span class=\"hljs-keyword\">const</span> reviewsPerInsert = <span class=\"hljs-title class_\">Math</span>.<span class=\"hljs-title function_\">floor</span>(<span class=\"hljs-number\">32767</span> / <span class=\"hljs-number\">4</span>);\n    <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">let</span> start = <span class=\"hljs-number\">0</span>; start &lt; seedData.<span class=\"hljs-property\">reviews</span>.<span class=\"hljs-property\">length</span>; start += reviewsPerInsert) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">reviewValues</span>: (<span class=\"hljs-built_in\">number</span> | <span class=\"hljs-built_in\">string</span>)[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">reviewPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      <span class=\"hljs-keyword\">const</span> end = <span class=\"hljs-title class_\">Math</span>.<span class=\"hljs-title function_\">min</span>(start + reviewsPerInsert, seedData.<span class=\"hljs-property\">reviews</span>.<span class=\"hljs-property\">length</span>);\n      <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">let</span> i = start; i &lt; end; i++) {\n        <span class=\"hljs-keyword\">const</span> review = seedData.<span class=\"hljs-property\">reviews</span>[i];\n        <span class=\"hljs-keyword\">const</span> offset = reviewValues.<span class=\"hljs-property\">length</span>;\n        reviewPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">3</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">4</span>}</span>)`</span>);\n        reviewValues.<span class=\"hljs-title function_\">push</span>(review.<span class=\"hljs-property\">id</span>, review.<span class=\"hljs-property\">bookId</span>, review.<span class=\"hljs-property\">rating</span>, review.<span class=\"hljs-property\">text</span>);\n      }\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">sql</span>: <span class=\"hljs-string\">`INSERT INTO book_review (id, book_id, rating, text) VALUES <span class=\"hljs-subst\">${reviewPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">params</span>: reviewValues,\n      });\n    }\n\n    <span class=\"hljs-comment\">// Insert tags</span>\n    <span class=\"hljs-keyword\">if</span> (seedData.<span class=\"hljs-property\">tags</span>.<span class=\"hljs-property\">length</span> &gt; <span class=\"hljs-number\">0</span>) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">tagValues</span>: (<span class=\"hljs-built_in\">number</span> | <span class=\"hljs-built_in\">string</span>)[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">tagPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      seedData.<span class=\"hljs-property\">tags</span>.<span class=\"hljs-title function_\">forEach</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">tag, i</span>) =&gt;</span> {\n        <span class=\"hljs-keyword\">const</span> offset = i * <span class=\"hljs-number\">2</span>;\n        tagPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>)`</span>);\n        tagValues.<span class=\"hljs-title function_\">push</span>(tag.<span class=\"hljs-property\">id</span>, tag.<span class=\"hljs-property\">name</span>);\n      });\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">sql</span>: <span class=\"hljs-string\">`INSERT INTO tag (id, name) VALUES <span class=\"hljs-subst\">${tagPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">params</span>: tagValues,\n      });\n    }\n\n    <span class=\"hljs-comment\">// Link the books to their tags.</span>\n    <span class=\"hljs-keyword\">if</span> (seedData.<span class=\"hljs-property\">bookTags</span>.<span class=\"hljs-property\">length</span> &gt; <span class=\"hljs-number\">0</span>) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">bookTagValues</span>: <span class=\"hljs-built_in\">number</span>[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">bookTagPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      seedData.<span class=\"hljs-property\">bookTags</span>.<span class=\"hljs-title function_\">forEach</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">bt, i</span>) =&gt;</span> {\n        <span class=\"hljs-keyword\">const</span> offset = i * <span class=\"hljs-number\">2</span>;\n        bookTagPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>)`</span>);\n        bookTagValues.<span class=\"hljs-title function_\">push</span>(bt.<span class=\"hljs-property\">bookId</span>, bt.<span class=\"hljs-property\">tagId</span>);\n      });\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">sql</span>: <span class=\"hljs-string\">`INSERT INTO book_tag (book_id, tag_id) VALUES <span class=\"hljs-subst\">${bookTagPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">params</span>: bookTagValues,\n      });\n    }\n\n    <span class=\"hljs-keyword\">await</span> conn.<span class=\"hljs-title function_\">pipeline</span>(inserts);\n    <span class=\"hljs-keyword\">await</span> conn.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;COMMIT&quot;</span>, { <span class=\"hljs-attr\">prepare</span>: <span class=\"hljs-literal\">false</span> });\n  } <span class=\"hljs-keyword\">catch</span> (e) {\n    <span class=\"hljs-keyword\">await</span> conn.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;ROLLBACK&quot;</span>);\n    <span class=\"hljs-keyword\">throw</span> e;\n  } <span class=\"hljs-keyword\">finally</span> {\n    <span class=\"hljs-keyword\">await</span> pool.<span class=\"hljs-title function_\">release</span>(conn);\n  }\n}",
+      "html": "<span class=\"hljs-keyword\">async</span> <span class=\"hljs-title function_\">run</span>(<span class=\"hljs-params\">ctx</span>) {\n  <span class=\"hljs-keyword\">const</span> { pool, seedData } = ctx;\n  <span class=\"hljs-keyword\">const</span> conn = <span class=\"hljs-keyword\">await</span> pool.<span class=\"hljs-title function_\">acquire</span>();\n\n  <span class=\"hljs-keyword\">try</span> {\n    <span class=\"hljs-comment\">// Keep BEGIN and COMMIT unprepared so pg_stat_statements counts both.</span>\n    <span class=\"hljs-keyword\">await</span> conn.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;BEGIN&quot;</span>, { <span class=\"hljs-attr\">prepare</span>: <span class=\"hljs-literal\">false</span> });\n\n    <span class=\"hljs-comment\">// PostgreSQL executes pipelined inserts in order, so insert parents before their children.</span>\n    <span class=\"hljs-keyword\">const</span> inserts = [];\n\n    <span class=\"hljs-comment\">// Insert authors</span>\n    <span class=\"hljs-keyword\">if</span> (seedData.<span class=\"hljs-property\">authors</span>.<span class=\"hljs-property\">length</span> &gt; <span class=\"hljs-number\">0</span>) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">authorValues</span>: (<span class=\"hljs-built_in\">number</span> | <span class=\"hljs-built_in\">string</span>)[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">authorPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      seedData.<span class=\"hljs-property\">authors</span>.<span class=\"hljs-title function_\">forEach</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">author, i</span>) =&gt;</span> {\n        <span class=\"hljs-keyword\">const</span> offset = i * <span class=\"hljs-number\">4</span>;\n        authorPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">3</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">4</span>}</span>)`</span>);\n        authorValues.<span class=\"hljs-title function_\">push</span>(author.<span class=\"hljs-property\">id</span>, author.<span class=\"hljs-property\">firstName</span>, author.<span class=\"hljs-property\">lastName</span>, author.<span class=\"hljs-property\">email</span>);\n      });\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">sql</span>: <span class=\"hljs-string\">`INSERT INTO author (id, first_name, last_name, email) VALUES <span class=\"hljs-subst\">${authorPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">params</span>: authorValues,\n      });\n    }\n\n    <span class=\"hljs-comment\">// Insert books</span>\n    <span class=\"hljs-keyword\">if</span> (seedData.<span class=\"hljs-property\">books</span>.<span class=\"hljs-property\">length</span> &gt; <span class=\"hljs-number\">0</span>) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">bookValues</span>: (<span class=\"hljs-built_in\">number</span> | <span class=\"hljs-built_in\">string</span> | <span class=\"hljs-title class_\">Date</span> | <span class=\"hljs-literal\">null</span>)[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">bookPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      seedData.<span class=\"hljs-property\">books</span>.<span class=\"hljs-title function_\">forEach</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">book, i</span>) =&gt;</span> {\n        <span class=\"hljs-keyword\">const</span> offset = i * <span class=\"hljs-number\">5</span>;\n        bookPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">3</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">4</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">5</span>}</span>)`</span>);\n        bookValues.<span class=\"hljs-title function_\">push</span>(\n          book.<span class=\"hljs-property\">id</span>,\n          book.<span class=\"hljs-property\">title</span>,\n          book.<span class=\"hljs-property\">authorId</span>,\n          book.<span class=\"hljs-property\">published</span> ? <span class=\"hljs-keyword\">new</span> <span class=\"hljs-title class_\">Date</span>(book.<span class=\"hljs-property\">published</span>) : <span class=\"hljs-literal\">null</span>,\n          book.<span class=\"hljs-property\">pages</span>,\n        );\n      });\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">sql</span>: <span class=\"hljs-string\">`INSERT INTO book (id, title, author_id, published, pages) VALUES <span class=\"hljs-subst\">${bookPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">params</span>: bookValues,\n      });\n    }\n\n    <span class=\"hljs-comment\">// PostgreJS encodes the parameter count as a signed 16-bit integer. Each review needs four parameters.</span>\n    <span class=\"hljs-keyword\">const</span> reviewsPerInsert = <span class=\"hljs-title class_\">Math</span>.<span class=\"hljs-title function_\">floor</span>(<span class=\"hljs-number\">32767</span> / <span class=\"hljs-number\">4</span>);\n    <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">let</span> start = <span class=\"hljs-number\">0</span>; start &lt; seedData.<span class=\"hljs-property\">reviews</span>.<span class=\"hljs-property\">length</span>; start += reviewsPerInsert) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">reviewValues</span>: (<span class=\"hljs-built_in\">number</span> | <span class=\"hljs-built_in\">string</span>)[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">reviewPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      <span class=\"hljs-keyword\">const</span> end = <span class=\"hljs-title class_\">Math</span>.<span class=\"hljs-title function_\">min</span>(start + reviewsPerInsert, seedData.<span class=\"hljs-property\">reviews</span>.<span class=\"hljs-property\">length</span>);\n      <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">let</span> i = start; i &lt; end; i++) {\n        <span class=\"hljs-keyword\">const</span> review = seedData.<span class=\"hljs-property\">reviews</span>[i];\n        <span class=\"hljs-keyword\">const</span> offset = reviewValues.<span class=\"hljs-property\">length</span>;\n        reviewPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">3</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">4</span>}</span>)`</span>);\n        reviewValues.<span class=\"hljs-title function_\">push</span>(review.<span class=\"hljs-property\">id</span>, review.<span class=\"hljs-property\">bookId</span>, review.<span class=\"hljs-property\">rating</span>, review.<span class=\"hljs-property\">text</span>);\n      }\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">sql</span>: <span class=\"hljs-string\">`INSERT INTO book_review (id, book_id, rating, text) VALUES <span class=\"hljs-subst\">${reviewPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">params</span>: reviewValues,\n      });\n    }\n\n    <span class=\"hljs-comment\">// Insert tags</span>\n    <span class=\"hljs-keyword\">if</span> (seedData.<span class=\"hljs-property\">tags</span>.<span class=\"hljs-property\">length</span> &gt; <span class=\"hljs-number\">0</span>) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">tagValues</span>: (<span class=\"hljs-built_in\">number</span> | <span class=\"hljs-built_in\">string</span>)[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">tagPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      seedData.<span class=\"hljs-property\">tags</span>.<span class=\"hljs-title function_\">forEach</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">tag, i</span>) =&gt;</span> {\n        <span class=\"hljs-keyword\">const</span> offset = i * <span class=\"hljs-number\">2</span>;\n        tagPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>)`</span>);\n        tagValues.<span class=\"hljs-title function_\">push</span>(tag.<span class=\"hljs-property\">id</span>, tag.<span class=\"hljs-property\">name</span>);\n      });\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">sql</span>: <span class=\"hljs-string\">`INSERT INTO tag (id, name) VALUES <span class=\"hljs-subst\">${tagPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">params</span>: tagValues,\n      });\n    }\n\n    <span class=\"hljs-comment\">// Link the books to their tags.</span>\n    <span class=\"hljs-keyword\">if</span> (seedData.<span class=\"hljs-property\">bookTags</span>.<span class=\"hljs-property\">length</span> &gt; <span class=\"hljs-number\">0</span>) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">bookTagValues</span>: <span class=\"hljs-built_in\">number</span>[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">bookTagPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      seedData.<span class=\"hljs-property\">bookTags</span>.<span class=\"hljs-title function_\">forEach</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">bt, i</span>) =&gt;</span> {\n        <span class=\"hljs-keyword\">const</span> offset = i * <span class=\"hljs-number\">2</span>;\n        bookTagPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>)`</span>);\n        bookTagValues.<span class=\"hljs-title function_\">push</span>(bt.<span class=\"hljs-property\">bookId</span>, bt.<span class=\"hljs-property\">tagId</span>);\n      });\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">sql</span>: <span class=\"hljs-string\">`INSERT INTO book_tag (book_id, tag_id) VALUES <span class=\"hljs-subst\">${bookTagPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">params</span>: bookTagValues,\n      });\n    }\n\n    <span class=\"hljs-keyword\">await</span> <span class=\"hljs-title class_\">Promise</span>.<span class=\"hljs-title function_\">all</span>(inserts.<span class=\"hljs-title function_\">map</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">insert</span>) =&gt;</span> conn.<span class=\"hljs-title function_\">query</span>(insert.<span class=\"hljs-property\">sql</span>, { <span class=\"hljs-attr\">params</span>: insert.<span class=\"hljs-property\">params</span> })));\n    <span class=\"hljs-keyword\">await</span> conn.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;COMMIT&quot;</span>, { <span class=\"hljs-attr\">prepare</span>: <span class=\"hljs-literal\">false</span> });\n  } <span class=\"hljs-keyword\">catch</span> (e) {\n    <span class=\"hljs-keyword\">await</span> conn.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;ROLLBACK&quot;</span>);\n    <span class=\"hljs-keyword\">throw</span> e;\n  } <span class=\"hljs-keyword\">finally</span> {\n    <span class=\"hljs-keyword\">await</span> pool.<span class=\"hljs-title function_\">release</span>(conn);\n  }\n}",
       "sizes": {
         "1": [
           {
@@ -857,8 +857,13 @@
         "1": [
           {
             "calls": 1,
-            "chars": 45,
-            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+            "chars": 76,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> bt.book_id, bt.tag_id <span class=\"hljs-keyword\">FROM</span> book_tag bt <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> bt.book_id, bt.tag_id"
+          },
+          {
+            "calls": 1,
+            "chars": 36,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, <span class=\"hljs-type\">name</span> <span class=\"hljs-keyword\">FROM</span> tag <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
           },
           {
             "calls": 1,
@@ -872,30 +877,15 @@
           },
           {
             "calls": 1,
-            "chars": 36,
-            "html": "<span class=\"hljs-keyword\">SELECT</span> id, <span class=\"hljs-type\">name</span> <span class=\"hljs-keyword\">FROM</span> tag <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
-          },
-          {
-            "calls": 1,
-            "chars": 76,
-            "html": "<span class=\"hljs-keyword\">SELECT</span> bt.book_id, bt.tag_id <span class=\"hljs-keyword\">FROM</span> book_tag bt <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> bt.book_id, bt.tag_id"
+            "chars": 45,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
           }
         ],
         "10": [
           {
             "calls": 1,
-            "chars": 51,
-            "html": "<span class=\"hljs-keyword\">SELECT</span> book_id, rating <span class=\"hljs-keyword\">FROM</span> book_review <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
-          },
-          {
-            "calls": 1,
             "chars": 45,
             "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
-          },
-          {
-            "calls": 1,
-            "chars": 76,
-            "html": "<span class=\"hljs-keyword\">SELECT</span> bt.book_id, bt.tag_id <span class=\"hljs-keyword\">FROM</span> book_tag bt <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> bt.book_id, bt.tag_id"
           },
           {
             "calls": 1,
@@ -906,6 +896,16 @@
             "calls": 1,
             "chars": 36,
             "html": "<span class=\"hljs-keyword\">SELECT</span> id, <span class=\"hljs-type\">name</span> <span class=\"hljs-keyword\">FROM</span> tag <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 76,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> bt.book_id, bt.tag_id <span class=\"hljs-keyword\">FROM</span> book_tag bt <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> bt.book_id, bt.tag_id"
+          },
+          {
+            "calls": 1,
+            "chars": 51,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> book_id, rating <span class=\"hljs-keyword\">FROM</span> book_review <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
           }
         ],
         "100": [
@@ -916,13 +916,13 @@
           },
           {
             "calls": 1,
-            "chars": 49,
-            "html": "<span class=\"hljs-keyword\">SELECT</span> id, author_id, title <span class=\"hljs-keyword\">FROM</span> book <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+            "chars": 36,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, <span class=\"hljs-type\">name</span> <span class=\"hljs-keyword\">FROM</span> tag <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
           },
           {
             "calls": 1,
-            "chars": 36,
-            "html": "<span class=\"hljs-keyword\">SELECT</span> id, <span class=\"hljs-type\">name</span> <span class=\"hljs-keyword\">FROM</span> tag <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+            "chars": 49,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, author_id, title <span class=\"hljs-keyword\">FROM</span> book <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
           },
           {
             "calls": 1,
@@ -4945,6 +4945,739 @@
             "calls": 1,
             "chars": 82,
             "html": "<span class=\"hljs-keyword\">SELECT</span> &quot;b&quot;.* <span class=\"hljs-keyword\">FROM</span> book <span class=\"hljs-keyword\">AS</span> b <span class=\"hljs-keyword\">WHERE</span> b.author_id = <span class=\"hljs-keyword\">ANY</span>(<span class=\"hljs-meta\">$1</span>) <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> b.id <span class=\"hljs-keyword\">ASC</span> <span class=\"hljs-keyword\">LIMIT</span> <span class=\"hljs-meta\">$2</span>"
+          }
+        ]
+      }
+    }
+  },
+  "node_pg_serial": {
+    "bulkCreate": {
+      "path": "packages/benchmark-node-pg/src/bulk-create.ts",
+      "html": "<span class=\"hljs-keyword\">async</span> <span class=\"hljs-title function_\">run</span>(<span class=\"hljs-params\">ctx</span>) {\n  <span class=\"hljs-keyword\">const</span> { pool, seedData } = ctx;\n  <span class=\"hljs-keyword\">const</span> client = <span class=\"hljs-keyword\">await</span> pool.<span class=\"hljs-title function_\">connect</span>();\n  <span class=\"hljs-keyword\">try</span> {\n    <span class=\"hljs-keyword\">await</span> client.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;BEGIN&quot;</span>);\n\n    <span class=\"hljs-comment\">// PostgreSQL executes pipelined inserts in order, so insert parents before their children.</span>\n    <span class=\"hljs-comment\">// The driver rejects a reused statement name if a different batch size changes the SQL.</span>\n    <span class=\"hljs-keyword\">const</span> inserts = [];\n\n    <span class=\"hljs-comment\">// Insert authors</span>\n    <span class=\"hljs-keyword\">if</span> (seedData.<span class=\"hljs-property\">authors</span>.<span class=\"hljs-property\">length</span> &gt; <span class=\"hljs-number\">0</span>) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">authorValues</span>: (<span class=\"hljs-built_in\">number</span> | <span class=\"hljs-built_in\">string</span>)[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">authorPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      seedData.<span class=\"hljs-property\">authors</span>.<span class=\"hljs-title function_\">forEach</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">author, i</span>) =&gt;</span> {\n        <span class=\"hljs-keyword\">const</span> offset = i * <span class=\"hljs-number\">4</span>;\n        authorPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">3</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">4</span>}</span>)`</span>);\n        authorValues.<span class=\"hljs-title function_\">push</span>(author.<span class=\"hljs-property\">id</span>, author.<span class=\"hljs-property\">firstName</span>, author.<span class=\"hljs-property\">lastName</span>, author.<span class=\"hljs-property\">email</span>);\n      });\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">name</span>: <span class=\"hljs-string\">`insert-authors-<span class=\"hljs-subst\">${authorPlaceholders.length}</span>`</span>,\n        <span class=\"hljs-attr\">text</span>: <span class=\"hljs-string\">`INSERT INTO author (id, first_name, last_name, email) VALUES <span class=\"hljs-subst\">${authorPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">values</span>: authorValues,\n      });\n    }\n\n    <span class=\"hljs-comment\">// Insert books</span>\n    <span class=\"hljs-keyword\">if</span> (seedData.<span class=\"hljs-property\">books</span>.<span class=\"hljs-property\">length</span> &gt; <span class=\"hljs-number\">0</span>) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">bookValues</span>: (<span class=\"hljs-built_in\">number</span> | <span class=\"hljs-built_in\">string</span> | <span class=\"hljs-title class_\">Date</span> | <span class=\"hljs-literal\">null</span>)[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">bookPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      seedData.<span class=\"hljs-property\">books</span>.<span class=\"hljs-title function_\">forEach</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">book, i</span>) =&gt;</span> {\n        <span class=\"hljs-keyword\">const</span> offset = i * <span class=\"hljs-number\">5</span>;\n        bookPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">3</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">4</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">5</span>}</span>)`</span>);\n        bookValues.<span class=\"hljs-title function_\">push</span>(\n          book.<span class=\"hljs-property\">id</span>,\n          book.<span class=\"hljs-property\">title</span>,\n          book.<span class=\"hljs-property\">authorId</span>,\n          book.<span class=\"hljs-property\">published</span> ? <span class=\"hljs-keyword\">new</span> <span class=\"hljs-title class_\">Date</span>(book.<span class=\"hljs-property\">published</span>) : <span class=\"hljs-literal\">null</span>,\n          book.<span class=\"hljs-property\">pages</span>,\n        );\n      });\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">name</span>: <span class=\"hljs-string\">`insert-books-<span class=\"hljs-subst\">${bookPlaceholders.length}</span>`</span>,\n        <span class=\"hljs-attr\">text</span>: <span class=\"hljs-string\">`INSERT INTO book (id, title, author_id, published, pages) VALUES <span class=\"hljs-subst\">${bookPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">values</span>: bookValues,\n      });\n    }\n\n    <span class=\"hljs-comment\">// Insert reviews</span>\n    <span class=\"hljs-keyword\">if</span> (seedData.<span class=\"hljs-property\">reviews</span>.<span class=\"hljs-property\">length</span> &gt; <span class=\"hljs-number\">0</span>) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">reviewValues</span>: (<span class=\"hljs-built_in\">number</span> | <span class=\"hljs-built_in\">string</span>)[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">reviewPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      seedData.<span class=\"hljs-property\">reviews</span>.<span class=\"hljs-title function_\">forEach</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">review, i</span>) =&gt;</span> {\n        <span class=\"hljs-keyword\">const</span> offset = i * <span class=\"hljs-number\">4</span>;\n        reviewPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">3</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">4</span>}</span>)`</span>);\n        reviewValues.<span class=\"hljs-title function_\">push</span>(review.<span class=\"hljs-property\">id</span>, review.<span class=\"hljs-property\">bookId</span>, review.<span class=\"hljs-property\">rating</span>, review.<span class=\"hljs-property\">text</span>);\n      });\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">name</span>: <span class=\"hljs-string\">`insert-reviews-<span class=\"hljs-subst\">${reviewPlaceholders.length}</span>`</span>,\n        <span class=\"hljs-attr\">text</span>: <span class=\"hljs-string\">`INSERT INTO book_review (id, book_id, rating, text) VALUES <span class=\"hljs-subst\">${reviewPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">values</span>: reviewValues,\n      });\n    }\n\n    <span class=\"hljs-comment\">// Insert tags</span>\n    <span class=\"hljs-keyword\">if</span> (seedData.<span class=\"hljs-property\">tags</span>.<span class=\"hljs-property\">length</span> &gt; <span class=\"hljs-number\">0</span>) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">tagValues</span>: (<span class=\"hljs-built_in\">number</span> | <span class=\"hljs-built_in\">string</span>)[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">tagPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      seedData.<span class=\"hljs-property\">tags</span>.<span class=\"hljs-title function_\">forEach</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">tag, i</span>) =&gt;</span> {\n        <span class=\"hljs-keyword\">const</span> offset = i * <span class=\"hljs-number\">2</span>;\n        tagPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>)`</span>);\n        tagValues.<span class=\"hljs-title function_\">push</span>(tag.<span class=\"hljs-property\">id</span>, tag.<span class=\"hljs-property\">name</span>);\n      });\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">name</span>: <span class=\"hljs-string\">`insert-tags-<span class=\"hljs-subst\">${tagPlaceholders.length}</span>`</span>,\n        <span class=\"hljs-attr\">text</span>: <span class=\"hljs-string\">`INSERT INTO tag (id, name) VALUES <span class=\"hljs-subst\">${tagPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">values</span>: tagValues,\n      });\n    }\n\n    <span class=\"hljs-comment\">// Link the books to their tags.</span>\n    <span class=\"hljs-keyword\">if</span> (seedData.<span class=\"hljs-property\">bookTags</span>.<span class=\"hljs-property\">length</span> &gt; <span class=\"hljs-number\">0</span>) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">bookTagValues</span>: <span class=\"hljs-built_in\">number</span>[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">bookTagPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      seedData.<span class=\"hljs-property\">bookTags</span>.<span class=\"hljs-title function_\">forEach</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">bt, i</span>) =&gt;</span> {\n        <span class=\"hljs-keyword\">const</span> offset = i * <span class=\"hljs-number\">2</span>;\n        bookTagPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>)`</span>);\n        bookTagValues.<span class=\"hljs-title function_\">push</span>(bt.<span class=\"hljs-property\">bookId</span>, bt.<span class=\"hljs-property\">tagId</span>);\n      });\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">name</span>: <span class=\"hljs-string\">`insert-book-tags-<span class=\"hljs-subst\">${bookTagPlaceholders.length}</span>`</span>,\n        <span class=\"hljs-attr\">text</span>: <span class=\"hljs-string\">`INSERT INTO book_tag (book_id, tag_id) VALUES <span class=\"hljs-subst\">${bookTagPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">values</span>: bookTagValues,\n      });\n    }\n\n    <span class=\"hljs-keyword\">await</span> <span class=\"hljs-title class_\">Promise</span>.<span class=\"hljs-title function_\">all</span>(inserts.<span class=\"hljs-title function_\">map</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">insert</span>) =&gt;</span> client.<span class=\"hljs-title function_\">query</span>(insert)));\n    <span class=\"hljs-keyword\">await</span> client.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;COMMIT&quot;</span>);\n  } <span class=\"hljs-keyword\">catch</span> (e) {\n    <span class=\"hljs-keyword\">await</span> client.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;ROLLBACK&quot;</span>);\n    <span class=\"hljs-keyword\">throw</span> e;\n  } <span class=\"hljs-keyword\">finally</span> {\n    client.<span class=\"hljs-title function_\">release</span>();\n  }\n}",
+      "sizes": {
+        "1": [
+          {
+            "calls": 1,
+            "chars": 5,
+            "html": "<span class=\"hljs-keyword\">BEGIN</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 77,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> author (id, first_name, last_name, email) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>)"
+          },
+          {
+            "calls": 1,
+            "chars": 324,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> book (id, title, author_id, published, pages) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>, <span class=\"hljs-meta\">$5</span>) <span class=\"hljs-comment\">/* + 9 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 2549,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> book_review (id, book_id, rating, <span class=\"hljs-type\">text</span>) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>) <span class=\"hljs-comment\">/* + 99 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 143,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> tag (id, <span class=\"hljs-type\">name</span>) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>) <span class=\"hljs-comment\">/* + 9 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 636,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> book_tag (book_id, tag_id) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>) <span class=\"hljs-comment\">/* + 49 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 6,
+            "html": "<span class=\"hljs-keyword\">COMMIT</span>"
+          }
+        ],
+        "10": [
+          {
+            "calls": 1,
+            "chars": 5,
+            "html": "<span class=\"hljs-keyword\">BEGIN</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 270,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> author (id, first_name, last_name, email) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>) <span class=\"hljs-comment\">/* + 9 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 3155,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> book (id, title, author_id, published, pages) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>, <span class=\"hljs-meta\">$5</span>) <span class=\"hljs-comment\">/* + 99 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 28950,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> book_review (id, book_id, rating, <span class=\"hljs-type\">text</span>) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>) <span class=\"hljs-comment\">/* + 999 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 624,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> tag (id, <span class=\"hljs-type\">name</span>) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>) <span class=\"hljs-comment\">/* + 49 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 6937,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> book_tag (book_id, tag_id) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>) <span class=\"hljs-comment\">/* + 499 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 6,
+            "html": "<span class=\"hljs-keyword\">COMMIT</span>"
+          }
+        ],
+        "100": [
+          {
+            "calls": 1,
+            "chars": 5,
+            "html": "<span class=\"hljs-keyword\">BEGIN</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 2551,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> author (id, first_name, last_name, email) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>) <span class=\"hljs-comment\">/* + 99 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 35956,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> book (id, title, author_id, published, pages) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>, <span class=\"hljs-meta\">$5</span>) <span class=\"hljs-comment\">/* + 999 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 328951,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> book_review (id, book_id, rating, <span class=\"hljs-type\">text</span>) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>) <span class=\"hljs-comment\">/* + 9,999 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 624,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> tag (id, <span class=\"hljs-type\">name</span>) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>) <span class=\"hljs-comment\">/* + 49 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 78938,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> book_tag (book_id, tag_id) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>) <span class=\"hljs-comment\">/* + 4,999 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 6,
+            "html": "<span class=\"hljs-keyword\">COMMIT</span>"
+          }
+        ]
+      }
+    },
+    "bulkLoad": {
+      "path": "packages/benchmark-node-pg/src/bulk-load.ts",
+      "html": "<span class=\"hljs-keyword\">async</span> <span class=\"hljs-title function_\">run</span>(<span class=\"hljs-params\">ctx</span>) {\n  <span class=\"hljs-keyword\">const</span> { pool } = ctx;\n  <span class=\"hljs-comment\">// Each query reads its entire table, so we can start all five before joining the rows in memory.</span>\n  <span class=\"hljs-keyword\">const</span> [authors, books, reviews, tags, bookTags] = <span class=\"hljs-keyword\">await</span> <span class=\"hljs-title class_\">Promise</span>.<span class=\"hljs-title function_\">all</span>([\n    pool.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;SELECT id, first_name FROM author ORDER BY id&quot;</span>),\n    pool.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;SELECT id, author_id, title FROM book ORDER BY id&quot;</span>),\n    pool.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;SELECT book_id, rating FROM book_review ORDER BY id&quot;</span>),\n    pool.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;SELECT id, name FROM tag ORDER BY id&quot;</span>),\n    pool.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;SELECT bt.book_id, bt.tag_id FROM book_tag bt ORDER BY bt.book_id, bt.tag_id&quot;</span>),\n  ]);\n\n  <span class=\"hljs-comment\">// Build the nested structure (simulating what ORMs do when hydrating)</span>\n  <span class=\"hljs-keyword\">const</span> tagMap = <span class=\"hljs-keyword\">new</span> <span class=\"hljs-title class_\">Map</span>(tags.<span class=\"hljs-property\">rows</span>.<span class=\"hljs-title function_\">map</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">t</span>) =&gt;</span> [t.<span class=\"hljs-property\">id</span>, t]));\n  <span class=\"hljs-keyword\">const</span> reviewsByBookId = <span class=\"hljs-keyword\">new</span> <span class=\"hljs-title class_\">Map</span>&lt;<span class=\"hljs-built_in\">number</span>, <span class=\"hljs-built_in\">any</span>[]&gt;();\n  <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">const</span> review <span class=\"hljs-keyword\">of</span> reviews.<span class=\"hljs-property\">rows</span>) {\n    <span class=\"hljs-keyword\">const</span> arr = reviewsByBookId.<span class=\"hljs-title function_\">get</span>(review.<span class=\"hljs-property\">book_id</span>) || [];\n    arr.<span class=\"hljs-title function_\">push</span>(review);\n    reviewsByBookId.<span class=\"hljs-title function_\">set</span>(review.<span class=\"hljs-property\">book_id</span>, arr);\n  }\n  <span class=\"hljs-keyword\">const</span> bookTagsByBookId = <span class=\"hljs-keyword\">new</span> <span class=\"hljs-title class_\">Map</span>&lt;<span class=\"hljs-built_in\">number</span>, <span class=\"hljs-built_in\">any</span>[]&gt;();\n  <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">const</span> bt <span class=\"hljs-keyword\">of</span> bookTags.<span class=\"hljs-property\">rows</span>) {\n    <span class=\"hljs-keyword\">const</span> arr = bookTagsByBookId.<span class=\"hljs-title function_\">get</span>(bt.<span class=\"hljs-property\">book_id</span>) || [];\n    arr.<span class=\"hljs-title function_\">push</span>(tagMap.<span class=\"hljs-title function_\">get</span>(bt.<span class=\"hljs-property\">tag_id</span>));\n    bookTagsByBookId.<span class=\"hljs-title function_\">set</span>(bt.<span class=\"hljs-property\">book_id</span>, arr);\n  }\n  <span class=\"hljs-keyword\">const</span> booksByAuthorId = <span class=\"hljs-keyword\">new</span> <span class=\"hljs-title class_\">Map</span>&lt;<span class=\"hljs-built_in\">number</span>, <span class=\"hljs-built_in\">any</span>[]&gt;();\n  <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">const</span> book <span class=\"hljs-keyword\">of</span> books.<span class=\"hljs-property\">rows</span>) {\n    <span class=\"hljs-keyword\">const</span> bookWithRelations = {\n      ...book,\n      <span class=\"hljs-attr\">reviews</span>: reviewsByBookId.<span class=\"hljs-title function_\">get</span>(book.<span class=\"hljs-property\">id</span>) || [],\n      <span class=\"hljs-attr\">tags</span>: bookTagsByBookId.<span class=\"hljs-title function_\">get</span>(book.<span class=\"hljs-property\">id</span>) || [],\n    };\n    <span class=\"hljs-keyword\">const</span> arr = booksByAuthorId.<span class=\"hljs-title function_\">get</span>(book.<span class=\"hljs-property\">author_id</span>) || [];\n    arr.<span class=\"hljs-title function_\">push</span>(bookWithRelations);\n    booksByAuthorId.<span class=\"hljs-title function_\">set</span>(book.<span class=\"hljs-property\">author_id</span>, arr);\n  }\n\n  <span class=\"hljs-keyword\">const</span> graph = authors.<span class=\"hljs-property\">rows</span>.<span class=\"hljs-title function_\">map</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">author</span>) =&gt;</span> ({\n    ...author,\n    <span class=\"hljs-attr\">books</span>: booksByAuthorId.<span class=\"hljs-title function_\">get</span>(author.<span class=\"hljs-property\">id</span>) || [],\n  }));\n\n  <span class=\"hljs-keyword\">let</span> checksum = <span class=\"hljs-number\">0</span>;\n  <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">const</span> author <span class=\"hljs-keyword\">of</span> graph) {\n    checksum += author.<span class=\"hljs-property\">first_name</span>.<span class=\"hljs-property\">length</span>;\n    <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">const</span> book <span class=\"hljs-keyword\">of</span> author.<span class=\"hljs-property\">books</span>) {\n      checksum += book.<span class=\"hljs-property\">title</span>.<span class=\"hljs-property\">length</span>;\n      <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">const</span> review <span class=\"hljs-keyword\">of</span> book.<span class=\"hljs-property\">reviews</span>) checksum += review.<span class=\"hljs-property\">rating</span>;\n      <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">const</span> tag <span class=\"hljs-keyword\">of</span> book.<span class=\"hljs-property\">tags</span>) checksum += tag.<span class=\"hljs-property\">name</span>.<span class=\"hljs-property\">length</span>;\n    }\n  }\n  <span class=\"hljs-keyword\">return</span> checksum;\n}",
+      "sizes": {
+        "1": [
+          {
+            "calls": 1,
+            "chars": 45,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 49,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, author_id, title <span class=\"hljs-keyword\">FROM</span> book <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 36,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, <span class=\"hljs-type\">name</span> <span class=\"hljs-keyword\">FROM</span> tag <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 51,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> book_id, rating <span class=\"hljs-keyword\">FROM</span> book_review <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 76,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> bt.book_id, bt.tag_id <span class=\"hljs-keyword\">FROM</span> book_tag bt <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> bt.book_id, bt.tag_id"
+          }
+        ],
+        "10": [
+          {
+            "calls": 1,
+            "chars": 45,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 49,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, author_id, title <span class=\"hljs-keyword\">FROM</span> book <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 36,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, <span class=\"hljs-type\">name</span> <span class=\"hljs-keyword\">FROM</span> tag <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 76,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> bt.book_id, bt.tag_id <span class=\"hljs-keyword\">FROM</span> book_tag bt <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> bt.book_id, bt.tag_id"
+          },
+          {
+            "calls": 1,
+            "chars": 51,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> book_id, rating <span class=\"hljs-keyword\">FROM</span> book_review <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          }
+        ],
+        "100": [
+          {
+            "calls": 1,
+            "chars": 45,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 36,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, <span class=\"hljs-type\">name</span> <span class=\"hljs-keyword\">FROM</span> tag <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 49,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, author_id, title <span class=\"hljs-keyword\">FROM</span> book <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 76,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> bt.book_id, bt.tag_id <span class=\"hljs-keyword\">FROM</span> book_tag bt <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> bt.book_id, bt.tag_id"
+          },
+          {
+            "calls": 1,
+            "chars": 51,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> book_id, rating <span class=\"hljs-keyword\">FROM</span> book_review <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          }
+        ]
+      }
+    },
+    "findInLoop": {
+      "path": "packages/benchmark-node-pg/src/find-in-loop.ts",
+      "html": "<span class=\"hljs-keyword\">async</span> <span class=\"hljs-title function_\">run</span>(<span class=\"hljs-params\">ctx</span>) {\n  <span class=\"hljs-comment\">// pool.query checks out a client per query. Share one client so the driver can pipeline the lookups.</span>\n  <span class=\"hljs-keyword\">const</span> client = <span class=\"hljs-keyword\">await</span> ctx.<span class=\"hljs-property\">pool</span>.<span class=\"hljs-title function_\">connect</span>();\n  <span class=\"hljs-keyword\">try</span> {\n    <span class=\"hljs-keyword\">const</span> authors = <span class=\"hljs-keyword\">await</span> client.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;SELECT id, first_name FROM author ORDER BY id&quot;</span>);\n\n    <span class=\"hljs-keyword\">let</span> checksum = <span class=\"hljs-number\">0</span>;\n    <span class=\"hljs-keyword\">await</span> <span class=\"hljs-title class_\">Promise</span>.<span class=\"hljs-title function_\">all</span>(\n      authors.<span class=\"hljs-property\">rows</span>.<span class=\"hljs-title function_\">map</span>(<span class=\"hljs-title function_\">async</span> (author, i) =&gt; {\n        <span class=\"hljs-comment\">// Match the author&#x27;s position in ID order to the review rating (see expectedChecksum).</span>\n        <span class=\"hljs-keyword\">const</span> rating = i + <span class=\"hljs-number\">1</span>;\n        <span class=\"hljs-keyword\">const</span> reviews = <span class=\"hljs-keyword\">await</span> client.<span class=\"hljs-title function_\">query</span>({\n          <span class=\"hljs-attr\">name</span>: <span class=\"hljs-string\">&quot;find-reviews-by-author-rating&quot;</span>,\n          <span class=\"hljs-attr\">text</span>: <span class=\"hljs-string\">`SELECT br.rating FROM book_review br\n               JOIN book b ON b.id = br.book_id\n               WHERE br.rating = $1 AND b.author_id = $2`</span>,\n          <span class=\"hljs-attr\">values</span>: [rating, author.<span class=\"hljs-property\">id</span>],\n        });\n        checksum += author.<span class=\"hljs-property\">first_name</span>.<span class=\"hljs-property\">length</span>;\n        <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">const</span> review <span class=\"hljs-keyword\">of</span> reviews.<span class=\"hljs-property\">rows</span>) checksum += review.<span class=\"hljs-property\">rating</span>;\n      }),\n    );\n    client.<span class=\"hljs-title function_\">release</span>();\n    <span class=\"hljs-keyword\">return</span> checksum;\n  } <span class=\"hljs-keyword\">catch</span> (error) {\n    <span class=\"hljs-comment\">// Promise.all can reject while other queries are still in flight. Discard the busy client.</span>\n    client.<span class=\"hljs-title function_\">release</span>(<span class=\"hljs-literal\">true</span>);\n    <span class=\"hljs-keyword\">throw</span> error;\n  }\n}",
+      "sizes": {
+        "1": [
+          {
+            "calls": 1,
+            "chars": 45,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 145,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> br.rating <span class=\"hljs-keyword\">FROM</span> book_review br\n                 <span class=\"hljs-keyword\">JOIN</span> book b <span class=\"hljs-keyword\">ON</span> b.id = br.book_id\n                 <span class=\"hljs-keyword\">WHERE</span> br.rating = <span class=\"hljs-meta\">$1</span> <span class=\"hljs-keyword\">AND</span> b.author_id = <span class=\"hljs-meta\">$2</span>"
+          }
+        ],
+        "10": [
+          {
+            "calls": 1,
+            "chars": 45,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 10,
+            "chars": 145,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> br.rating <span class=\"hljs-keyword\">FROM</span> book_review br\n                 <span class=\"hljs-keyword\">JOIN</span> book b <span class=\"hljs-keyword\">ON</span> b.id = br.book_id\n                 <span class=\"hljs-keyword\">WHERE</span> br.rating = <span class=\"hljs-meta\">$1</span> <span class=\"hljs-keyword\">AND</span> b.author_id = <span class=\"hljs-meta\">$2</span>"
+          }
+        ],
+        "100": [
+          {
+            "calls": 1,
+            "chars": 45,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 100,
+            "chars": 145,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> br.rating <span class=\"hljs-keyword\">FROM</span> book_review br\n                 <span class=\"hljs-keyword\">JOIN</span> book b <span class=\"hljs-keyword\">ON</span> b.id = br.book_id\n                 <span class=\"hljs-keyword\">WHERE</span> br.rating = <span class=\"hljs-meta\">$1</span> <span class=\"hljs-keyword\">AND</span> b.author_id = <span class=\"hljs-meta\">$2</span>"
+          }
+        ]
+      }
+    },
+    "simpleCreate": {
+      "path": "packages/benchmark-node-pg/src/simple-create.ts",
+      "html": "<span class=\"hljs-keyword\">async</span> <span class=\"hljs-title function_\">run</span>(<span class=\"hljs-params\">ctx</span>) {\n  <span class=\"hljs-keyword\">const</span> { pool, seedData } = ctx;\n  <span class=\"hljs-keyword\">const</span> client = <span class=\"hljs-keyword\">await</span> pool.<span class=\"hljs-title function_\">connect</span>();\n  <span class=\"hljs-keyword\">try</span> {\n    <span class=\"hljs-keyword\">await</span> client.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;BEGIN&quot;</span>);\n\n    <span class=\"hljs-comment\">// The driver rejects a reused statement name if a different batch size changes the SQL.</span>\n    <span class=\"hljs-keyword\">if</span> (seedData.<span class=\"hljs-property\">authors</span>.<span class=\"hljs-property\">length</span> &gt; <span class=\"hljs-number\">0</span>) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">authorValues</span>: (<span class=\"hljs-built_in\">number</span> | <span class=\"hljs-built_in\">string</span>)[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">authorPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      seedData.<span class=\"hljs-property\">authors</span>.<span class=\"hljs-title function_\">forEach</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">author, i</span>) =&gt;</span> {\n        <span class=\"hljs-keyword\">const</span> offset = i * <span class=\"hljs-number\">4</span>;\n        authorPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">3</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">4</span>}</span>)`</span>);\n        authorValues.<span class=\"hljs-title function_\">push</span>(author.<span class=\"hljs-property\">id</span>, author.<span class=\"hljs-property\">firstName</span>, author.<span class=\"hljs-property\">lastName</span>, author.<span class=\"hljs-property\">email</span>);\n      });\n      <span class=\"hljs-keyword\">await</span> client.<span class=\"hljs-title function_\">query</span>({\n        <span class=\"hljs-attr\">name</span>: <span class=\"hljs-string\">`insert-authors-<span class=\"hljs-subst\">${authorPlaceholders.length}</span>`</span>,\n        <span class=\"hljs-attr\">text</span>: <span class=\"hljs-string\">`INSERT INTO author (id, first_name, last_name, email) VALUES <span class=\"hljs-subst\">${authorPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">values</span>: authorValues,\n      });\n    }\n\n    <span class=\"hljs-keyword\">await</span> client.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;COMMIT&quot;</span>);\n  } <span class=\"hljs-keyword\">catch</span> (e) {\n    <span class=\"hljs-keyword\">await</span> client.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;ROLLBACK&quot;</span>);\n    <span class=\"hljs-keyword\">throw</span> e;\n  } <span class=\"hljs-keyword\">finally</span> {\n    client.<span class=\"hljs-title function_\">release</span>();\n  }\n}",
+      "sizes": {
+        "1": [
+          {
+            "calls": 1,
+            "chars": 5,
+            "html": "<span class=\"hljs-keyword\">BEGIN</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 77,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> author (id, first_name, last_name, email) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>)"
+          },
+          {
+            "calls": 1,
+            "chars": 6,
+            "html": "<span class=\"hljs-keyword\">COMMIT</span>"
+          }
+        ],
+        "10": [
+          {
+            "calls": 1,
+            "chars": 5,
+            "html": "<span class=\"hljs-keyword\">BEGIN</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 270,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> author (id, first_name, last_name, email) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>) <span class=\"hljs-comment\">/* + 9 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 6,
+            "html": "<span class=\"hljs-keyword\">COMMIT</span>"
+          }
+        ],
+        "100": [
+          {
+            "calls": 1,
+            "chars": 5,
+            "html": "<span class=\"hljs-keyword\">BEGIN</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 2551,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> author (id, first_name, last_name, email) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>) <span class=\"hljs-comment\">/* + 99 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 6,
+            "html": "<span class=\"hljs-keyword\">COMMIT</span>"
+          }
+        ],
+        "1000": [
+          {
+            "calls": 1,
+            "chars": 5,
+            "html": "<span class=\"hljs-keyword\">BEGIN</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 28952,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> author (id, first_name, last_name, email) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>) <span class=\"hljs-comment\">/* + 999 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 6,
+            "html": "<span class=\"hljs-keyword\">COMMIT</span>"
+          }
+        ]
+      }
+    },
+    "loadInLoop": {
+      "path": "packages/benchmark-node-pg/src/load-in-loop.ts",
+      "html": "<span class=\"hljs-keyword\">async</span> <span class=\"hljs-title function_\">run</span>(<span class=\"hljs-params\">ctx</span>) {\n  <span class=\"hljs-comment\">// pool.query checks out a client per query. Share one client so the driver can pipeline the lookups.</span>\n  <span class=\"hljs-keyword\">const</span> client = <span class=\"hljs-keyword\">await</span> ctx.<span class=\"hljs-property\">pool</span>.<span class=\"hljs-title function_\">connect</span>();\n  <span class=\"hljs-keyword\">try</span> {\n    <span class=\"hljs-keyword\">const</span> authors = <span class=\"hljs-keyword\">await</span> client.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;SELECT id, first_name FROM author&quot;</span>);\n\n    <span class=\"hljs-keyword\">let</span> checksum = <span class=\"hljs-number\">0</span>;\n    <span class=\"hljs-keyword\">await</span> <span class=\"hljs-title class_\">Promise</span>.<span class=\"hljs-title function_\">all</span>(\n      authors.<span class=\"hljs-property\">rows</span>.<span class=\"hljs-title function_\">map</span>(<span class=\"hljs-title function_\">async</span> (author) =&gt; {\n        <span class=\"hljs-comment\">// Load the author&#x27;s books using a prepared statement</span>\n        <span class=\"hljs-keyword\">const</span> result = <span class=\"hljs-keyword\">await</span> client.<span class=\"hljs-title function_\">query</span>({\n          <span class=\"hljs-attr\">name</span>: <span class=\"hljs-string\">&quot;load-books-by-author&quot;</span>,\n          <span class=\"hljs-attr\">text</span>: <span class=\"hljs-string\">`SELECT title FROM book WHERE author_id = $1`</span>,\n          <span class=\"hljs-attr\">values</span>: [author.<span class=\"hljs-property\">id</span>],\n        });\n        checksum += author.<span class=\"hljs-property\">first_name</span>.<span class=\"hljs-property\">length</span>;\n        <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">const</span> book <span class=\"hljs-keyword\">of</span> result.<span class=\"hljs-property\">rows</span>) checksum += book.<span class=\"hljs-property\">title</span>.<span class=\"hljs-property\">length</span>;\n      }),\n    );\n    client.<span class=\"hljs-title function_\">release</span>();\n    <span class=\"hljs-keyword\">return</span> checksum;\n  } <span class=\"hljs-keyword\">catch</span> (error) {\n    <span class=\"hljs-comment\">// Promise.all can reject while other queries are still in flight. Discard the busy client.</span>\n    client.<span class=\"hljs-title function_\">release</span>(<span class=\"hljs-literal\">true</span>);\n    <span class=\"hljs-keyword\">throw</span> error;\n  }\n}",
+      "sizes": {
+        "1": [
+          {
+            "calls": 1,
+            "chars": 33,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author"
+          },
+          {
+            "calls": 1,
+            "chars": 43,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> title <span class=\"hljs-keyword\">FROM</span> book <span class=\"hljs-keyword\">WHERE</span> author_id = <span class=\"hljs-meta\">$1</span>"
+          }
+        ],
+        "10": [
+          {
+            "calls": 1,
+            "chars": 33,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author"
+          },
+          {
+            "calls": 10,
+            "chars": 43,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> title <span class=\"hljs-keyword\">FROM</span> book <span class=\"hljs-keyword\">WHERE</span> author_id = <span class=\"hljs-meta\">$1</span>"
+          }
+        ],
+        "100": [
+          {
+            "calls": 1,
+            "chars": 33,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author"
+          },
+          {
+            "calls": 100,
+            "chars": 43,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> title <span class=\"hljs-keyword\">FROM</span> book <span class=\"hljs-keyword\">WHERE</span> author_id = <span class=\"hljs-meta\">$1</span>"
+          }
+        ]
+      }
+    }
+  },
+  "postgrejs_serial": {
+    "bulkCreate": {
+      "path": "packages/benchmark-postgrejs/src/bulk-create.ts",
+      "html": "<span class=\"hljs-keyword\">async</span> <span class=\"hljs-title function_\">run</span>(<span class=\"hljs-params\">ctx</span>) {\n  <span class=\"hljs-keyword\">const</span> { pool, seedData } = ctx;\n  <span class=\"hljs-keyword\">const</span> conn = <span class=\"hljs-keyword\">await</span> pool.<span class=\"hljs-title function_\">acquire</span>();\n\n  <span class=\"hljs-keyword\">try</span> {\n    <span class=\"hljs-comment\">// Keep BEGIN and COMMIT unprepared so pg_stat_statements counts both.</span>\n    <span class=\"hljs-keyword\">await</span> conn.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;BEGIN&quot;</span>, { <span class=\"hljs-attr\">prepare</span>: <span class=\"hljs-literal\">false</span> });\n\n    <span class=\"hljs-comment\">// PostgreSQL executes pipelined inserts in order, so insert parents before their children.</span>\n    <span class=\"hljs-keyword\">const</span> inserts = [];\n\n    <span class=\"hljs-comment\">// Insert authors</span>\n    <span class=\"hljs-keyword\">if</span> (seedData.<span class=\"hljs-property\">authors</span>.<span class=\"hljs-property\">length</span> &gt; <span class=\"hljs-number\">0</span>) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">authorValues</span>: (<span class=\"hljs-built_in\">number</span> | <span class=\"hljs-built_in\">string</span>)[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">authorPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      seedData.<span class=\"hljs-property\">authors</span>.<span class=\"hljs-title function_\">forEach</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">author, i</span>) =&gt;</span> {\n        <span class=\"hljs-keyword\">const</span> offset = i * <span class=\"hljs-number\">4</span>;\n        authorPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">3</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">4</span>}</span>)`</span>);\n        authorValues.<span class=\"hljs-title function_\">push</span>(author.<span class=\"hljs-property\">id</span>, author.<span class=\"hljs-property\">firstName</span>, author.<span class=\"hljs-property\">lastName</span>, author.<span class=\"hljs-property\">email</span>);\n      });\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">sql</span>: <span class=\"hljs-string\">`INSERT INTO author (id, first_name, last_name, email) VALUES <span class=\"hljs-subst\">${authorPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">params</span>: authorValues,\n      });\n    }\n\n    <span class=\"hljs-comment\">// Insert books</span>\n    <span class=\"hljs-keyword\">if</span> (seedData.<span class=\"hljs-property\">books</span>.<span class=\"hljs-property\">length</span> &gt; <span class=\"hljs-number\">0</span>) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">bookValues</span>: (<span class=\"hljs-built_in\">number</span> | <span class=\"hljs-built_in\">string</span> | <span class=\"hljs-title class_\">Date</span> | <span class=\"hljs-literal\">null</span>)[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">bookPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      seedData.<span class=\"hljs-property\">books</span>.<span class=\"hljs-title function_\">forEach</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">book, i</span>) =&gt;</span> {\n        <span class=\"hljs-keyword\">const</span> offset = i * <span class=\"hljs-number\">5</span>;\n        bookPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">3</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">4</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">5</span>}</span>)`</span>);\n        bookValues.<span class=\"hljs-title function_\">push</span>(\n          book.<span class=\"hljs-property\">id</span>,\n          book.<span class=\"hljs-property\">title</span>,\n          book.<span class=\"hljs-property\">authorId</span>,\n          book.<span class=\"hljs-property\">published</span> ? <span class=\"hljs-keyword\">new</span> <span class=\"hljs-title class_\">Date</span>(book.<span class=\"hljs-property\">published</span>) : <span class=\"hljs-literal\">null</span>,\n          book.<span class=\"hljs-property\">pages</span>,\n        );\n      });\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">sql</span>: <span class=\"hljs-string\">`INSERT INTO book (id, title, author_id, published, pages) VALUES <span class=\"hljs-subst\">${bookPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">params</span>: bookValues,\n      });\n    }\n\n    <span class=\"hljs-comment\">// PostgreJS encodes the parameter count as a signed 16-bit integer. Each review needs four parameters.</span>\n    <span class=\"hljs-keyword\">const</span> reviewsPerInsert = <span class=\"hljs-title class_\">Math</span>.<span class=\"hljs-title function_\">floor</span>(<span class=\"hljs-number\">32767</span> / <span class=\"hljs-number\">4</span>);\n    <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">let</span> start = <span class=\"hljs-number\">0</span>; start &lt; seedData.<span class=\"hljs-property\">reviews</span>.<span class=\"hljs-property\">length</span>; start += reviewsPerInsert) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">reviewValues</span>: (<span class=\"hljs-built_in\">number</span> | <span class=\"hljs-built_in\">string</span>)[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">reviewPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      <span class=\"hljs-keyword\">const</span> end = <span class=\"hljs-title class_\">Math</span>.<span class=\"hljs-title function_\">min</span>(start + reviewsPerInsert, seedData.<span class=\"hljs-property\">reviews</span>.<span class=\"hljs-property\">length</span>);\n      <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">let</span> i = start; i &lt; end; i++) {\n        <span class=\"hljs-keyword\">const</span> review = seedData.<span class=\"hljs-property\">reviews</span>[i];\n        <span class=\"hljs-keyword\">const</span> offset = reviewValues.<span class=\"hljs-property\">length</span>;\n        reviewPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">3</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">4</span>}</span>)`</span>);\n        reviewValues.<span class=\"hljs-title function_\">push</span>(review.<span class=\"hljs-property\">id</span>, review.<span class=\"hljs-property\">bookId</span>, review.<span class=\"hljs-property\">rating</span>, review.<span class=\"hljs-property\">text</span>);\n      }\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">sql</span>: <span class=\"hljs-string\">`INSERT INTO book_review (id, book_id, rating, text) VALUES <span class=\"hljs-subst\">${reviewPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">params</span>: reviewValues,\n      });\n    }\n\n    <span class=\"hljs-comment\">// Insert tags</span>\n    <span class=\"hljs-keyword\">if</span> (seedData.<span class=\"hljs-property\">tags</span>.<span class=\"hljs-property\">length</span> &gt; <span class=\"hljs-number\">0</span>) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">tagValues</span>: (<span class=\"hljs-built_in\">number</span> | <span class=\"hljs-built_in\">string</span>)[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">tagPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      seedData.<span class=\"hljs-property\">tags</span>.<span class=\"hljs-title function_\">forEach</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">tag, i</span>) =&gt;</span> {\n        <span class=\"hljs-keyword\">const</span> offset = i * <span class=\"hljs-number\">2</span>;\n        tagPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>)`</span>);\n        tagValues.<span class=\"hljs-title function_\">push</span>(tag.<span class=\"hljs-property\">id</span>, tag.<span class=\"hljs-property\">name</span>);\n      });\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">sql</span>: <span class=\"hljs-string\">`INSERT INTO tag (id, name) VALUES <span class=\"hljs-subst\">${tagPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">params</span>: tagValues,\n      });\n    }\n\n    <span class=\"hljs-comment\">// Link the books to their tags.</span>\n    <span class=\"hljs-keyword\">if</span> (seedData.<span class=\"hljs-property\">bookTags</span>.<span class=\"hljs-property\">length</span> &gt; <span class=\"hljs-number\">0</span>) {\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">bookTagValues</span>: <span class=\"hljs-built_in\">number</span>[] = [];\n      <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">bookTagPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n      seedData.<span class=\"hljs-property\">bookTags</span>.<span class=\"hljs-title function_\">forEach</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">bt, i</span>) =&gt;</span> {\n        <span class=\"hljs-keyword\">const</span> offset = i * <span class=\"hljs-number\">2</span>;\n        bookTagPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>)`</span>);\n        bookTagValues.<span class=\"hljs-title function_\">push</span>(bt.<span class=\"hljs-property\">bookId</span>, bt.<span class=\"hljs-property\">tagId</span>);\n      });\n      inserts.<span class=\"hljs-title function_\">push</span>({\n        <span class=\"hljs-attr\">sql</span>: <span class=\"hljs-string\">`INSERT INTO book_tag (book_id, tag_id) VALUES <span class=\"hljs-subst\">${bookTagPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n        <span class=\"hljs-attr\">params</span>: bookTagValues,\n      });\n    }\n\n    <span class=\"hljs-keyword\">await</span> <span class=\"hljs-title class_\">Promise</span>.<span class=\"hljs-title function_\">all</span>(inserts.<span class=\"hljs-title function_\">map</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">insert</span>) =&gt;</span> conn.<span class=\"hljs-title function_\">query</span>(insert.<span class=\"hljs-property\">sql</span>, { <span class=\"hljs-attr\">params</span>: insert.<span class=\"hljs-property\">params</span> })));\n    <span class=\"hljs-keyword\">await</span> conn.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;COMMIT&quot;</span>, { <span class=\"hljs-attr\">prepare</span>: <span class=\"hljs-literal\">false</span> });\n  } <span class=\"hljs-keyword\">catch</span> (e) {\n    <span class=\"hljs-keyword\">await</span> conn.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;ROLLBACK&quot;</span>);\n    <span class=\"hljs-keyword\">throw</span> e;\n  } <span class=\"hljs-keyword\">finally</span> {\n    <span class=\"hljs-keyword\">await</span> pool.<span class=\"hljs-title function_\">release</span>(conn);\n  }\n}",
+      "sizes": {
+        "1": [
+          {
+            "calls": 1,
+            "chars": 5,
+            "html": "<span class=\"hljs-keyword\">BEGIN</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 77,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> author (id, first_name, last_name, email) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>)"
+          },
+          {
+            "calls": 1,
+            "chars": 324,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> book (id, title, author_id, published, pages) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>, <span class=\"hljs-meta\">$5</span>) <span class=\"hljs-comment\">/* + 9 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 2549,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> book_review (id, book_id, rating, <span class=\"hljs-type\">text</span>) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>) <span class=\"hljs-comment\">/* + 99 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 143,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> tag (id, <span class=\"hljs-type\">name</span>) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>) <span class=\"hljs-comment\">/* + 9 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 636,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> book_tag (book_id, tag_id) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>) <span class=\"hljs-comment\">/* + 49 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 6,
+            "html": "<span class=\"hljs-keyword\">COMMIT</span>"
+          }
+        ],
+        "10": [
+          {
+            "calls": 1,
+            "chars": 5,
+            "html": "<span class=\"hljs-keyword\">BEGIN</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 270,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> author (id, first_name, last_name, email) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>) <span class=\"hljs-comment\">/* + 9 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 3155,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> book (id, title, author_id, published, pages) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>, <span class=\"hljs-meta\">$5</span>) <span class=\"hljs-comment\">/* + 99 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 28950,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> book_review (id, book_id, rating, <span class=\"hljs-type\">text</span>) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>) <span class=\"hljs-comment\">/* + 999 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 624,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> tag (id, <span class=\"hljs-type\">name</span>) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>) <span class=\"hljs-comment\">/* + 49 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 6937,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> book_tag (book_id, tag_id) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>) <span class=\"hljs-comment\">/* + 499 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 6,
+            "html": "<span class=\"hljs-keyword\">COMMIT</span>"
+          }
+        ],
+        "100": [
+          {
+            "calls": 1,
+            "chars": 5,
+            "html": "<span class=\"hljs-keyword\">BEGIN</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 2551,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> author (id, first_name, last_name, email) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>) <span class=\"hljs-comment\">/* + 99 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 35956,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> book (id, title, author_id, published, pages) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>, <span class=\"hljs-meta\">$5</span>) <span class=\"hljs-comment\">/* + 999 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 267445,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> book_review (id, book_id, rating, <span class=\"hljs-type\">text</span>) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>) <span class=\"hljs-comment\">/* + 8,190 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 53220,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> book_review (id, book_id, rating, <span class=\"hljs-type\">text</span>) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>) <span class=\"hljs-comment\">/* + 1,808 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 624,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> tag (id, <span class=\"hljs-type\">name</span>) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>) <span class=\"hljs-comment\">/* + 49 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 78938,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> book_tag (book_id, tag_id) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>) <span class=\"hljs-comment\">/* + 4,999 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 6,
+            "html": "<span class=\"hljs-keyword\">COMMIT</span>"
+          }
+        ]
+      }
+    },
+    "bulkLoad": {
+      "path": "packages/benchmark-postgrejs/src/bulk-load.ts",
+      "html": "<span class=\"hljs-keyword\">async</span> <span class=\"hljs-title function_\">run</span>(<span class=\"hljs-params\">ctx</span>) {\n  <span class=\"hljs-keyword\">const</span> { pool } = ctx;\n  <span class=\"hljs-comment\">// Each query reads its entire table, so we can start all five before joining the rows in memory.</span>\n  <span class=\"hljs-keyword\">const</span> [authors, books, reviews, tags, bookTags] = <span class=\"hljs-keyword\">await</span> <span class=\"hljs-title class_\">Promise</span>.<span class=\"hljs-title function_\">all</span>([\n    pool.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;SELECT id, first_name FROM author ORDER BY id&quot;</span>),\n    pool.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;SELECT id, author_id, title FROM book ORDER BY id&quot;</span>),\n    pool.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;SELECT book_id, rating FROM book_review ORDER BY id&quot;</span>),\n    pool.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;SELECT id, name FROM tag ORDER BY id&quot;</span>),\n    pool.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;SELECT bt.book_id, bt.tag_id FROM book_tag bt ORDER BY bt.book_id, bt.tag_id&quot;</span>),\n  ]);\n\n  <span class=\"hljs-comment\">// Build the nested structure (simulating what ORMs do when hydrating)</span>\n  <span class=\"hljs-keyword\">const</span> tagMap = <span class=\"hljs-keyword\">new</span> <span class=\"hljs-title class_\">Map</span>(tags.<span class=\"hljs-property\">rows</span>!.<span class=\"hljs-title function_\">map</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\"><span class=\"hljs-attr\">t</span>: <span class=\"hljs-built_in\">any</span></span>) =&gt;</span> [t.<span class=\"hljs-property\">id</span>, t]));\n  <span class=\"hljs-keyword\">const</span> reviewsByBookId = <span class=\"hljs-keyword\">new</span> <span class=\"hljs-title class_\">Map</span>&lt;<span class=\"hljs-built_in\">number</span>, <span class=\"hljs-built_in\">any</span>[]&gt;();\n  <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">const</span> review <span class=\"hljs-keyword\">of</span> reviews.<span class=\"hljs-property\">rows</span>!) {\n    <span class=\"hljs-keyword\">const</span> arr = reviewsByBookId.<span class=\"hljs-title function_\">get</span>(review.<span class=\"hljs-property\">book_id</span>) || [];\n    arr.<span class=\"hljs-title function_\">push</span>(review);\n    reviewsByBookId.<span class=\"hljs-title function_\">set</span>(review.<span class=\"hljs-property\">book_id</span>, arr);\n  }\n  <span class=\"hljs-keyword\">const</span> bookTagsByBookId = <span class=\"hljs-keyword\">new</span> <span class=\"hljs-title class_\">Map</span>&lt;<span class=\"hljs-built_in\">number</span>, <span class=\"hljs-built_in\">any</span>[]&gt;();\n  <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">const</span> bt <span class=\"hljs-keyword\">of</span> bookTags.<span class=\"hljs-property\">rows</span>!) {\n    <span class=\"hljs-keyword\">const</span> arr = bookTagsByBookId.<span class=\"hljs-title function_\">get</span>(bt.<span class=\"hljs-property\">book_id</span>) || [];\n    arr.<span class=\"hljs-title function_\">push</span>(tagMap.<span class=\"hljs-title function_\">get</span>(bt.<span class=\"hljs-property\">tag_id</span>));\n    bookTagsByBookId.<span class=\"hljs-title function_\">set</span>(bt.<span class=\"hljs-property\">book_id</span>, arr);\n  }\n  <span class=\"hljs-keyword\">const</span> booksByAuthorId = <span class=\"hljs-keyword\">new</span> <span class=\"hljs-title class_\">Map</span>&lt;<span class=\"hljs-built_in\">number</span>, <span class=\"hljs-built_in\">any</span>[]&gt;();\n  <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">const</span> book <span class=\"hljs-keyword\">of</span> books.<span class=\"hljs-property\">rows</span>!) {\n    <span class=\"hljs-keyword\">const</span> bookWithRelations = {\n      ...book,\n      <span class=\"hljs-attr\">reviews</span>: reviewsByBookId.<span class=\"hljs-title function_\">get</span>(book.<span class=\"hljs-property\">id</span>) || [],\n      <span class=\"hljs-attr\">tags</span>: bookTagsByBookId.<span class=\"hljs-title function_\">get</span>(book.<span class=\"hljs-property\">id</span>) || [],\n    };\n    <span class=\"hljs-keyword\">const</span> arr = booksByAuthorId.<span class=\"hljs-title function_\">get</span>(book.<span class=\"hljs-property\">author_id</span>) || [];\n    arr.<span class=\"hljs-title function_\">push</span>(bookWithRelations);\n    booksByAuthorId.<span class=\"hljs-title function_\">set</span>(book.<span class=\"hljs-property\">author_id</span>, arr);\n  }\n\n  <span class=\"hljs-keyword\">const</span> graph = authors.<span class=\"hljs-property\">rows</span>!.<span class=\"hljs-title function_\">map</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\"><span class=\"hljs-attr\">author</span>: <span class=\"hljs-built_in\">any</span></span>) =&gt;</span> ({\n    ...author,\n    <span class=\"hljs-attr\">books</span>: booksByAuthorId.<span class=\"hljs-title function_\">get</span>(author.<span class=\"hljs-property\">id</span>) || [],\n  }));\n\n  <span class=\"hljs-keyword\">let</span> checksum = <span class=\"hljs-number\">0</span>;\n  <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">const</span> author <span class=\"hljs-keyword\">of</span> graph) {\n    checksum += author.<span class=\"hljs-property\">first_name</span>.<span class=\"hljs-property\">length</span>;\n    <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">const</span> book <span class=\"hljs-keyword\">of</span> author.<span class=\"hljs-property\">books</span>) {\n      checksum += book.<span class=\"hljs-property\">title</span>.<span class=\"hljs-property\">length</span>;\n      <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">const</span> review <span class=\"hljs-keyword\">of</span> book.<span class=\"hljs-property\">reviews</span>) checksum += review.<span class=\"hljs-property\">rating</span>;\n      <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">const</span> tag <span class=\"hljs-keyword\">of</span> book.<span class=\"hljs-property\">tags</span>) checksum += tag.<span class=\"hljs-property\">name</span>.<span class=\"hljs-property\">length</span>;\n    }\n  }\n  <span class=\"hljs-keyword\">return</span> checksum;\n}",
+      "sizes": {
+        "1": [
+          {
+            "calls": 1,
+            "chars": 45,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 51,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> book_id, rating <span class=\"hljs-keyword\">FROM</span> book_review <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 76,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> bt.book_id, bt.tag_id <span class=\"hljs-keyword\">FROM</span> book_tag bt <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> bt.book_id, bt.tag_id"
+          },
+          {
+            "calls": 1,
+            "chars": 49,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, author_id, title <span class=\"hljs-keyword\">FROM</span> book <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 36,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, <span class=\"hljs-type\">name</span> <span class=\"hljs-keyword\">FROM</span> tag <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          }
+        ],
+        "10": [
+          {
+            "calls": 1,
+            "chars": 45,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 49,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, author_id, title <span class=\"hljs-keyword\">FROM</span> book <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 36,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, <span class=\"hljs-type\">name</span> <span class=\"hljs-keyword\">FROM</span> tag <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 76,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> bt.book_id, bt.tag_id <span class=\"hljs-keyword\">FROM</span> book_tag bt <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> bt.book_id, bt.tag_id"
+          },
+          {
+            "calls": 1,
+            "chars": 51,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> book_id, rating <span class=\"hljs-keyword\">FROM</span> book_review <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          }
+        ],
+        "100": [
+          {
+            "calls": 1,
+            "chars": 45,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 36,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, <span class=\"hljs-type\">name</span> <span class=\"hljs-keyword\">FROM</span> tag <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 49,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, author_id, title <span class=\"hljs-keyword\">FROM</span> book <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 76,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> bt.book_id, bt.tag_id <span class=\"hljs-keyword\">FROM</span> book_tag bt <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> bt.book_id, bt.tag_id"
+          },
+          {
+            "calls": 1,
+            "chars": 51,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> book_id, rating <span class=\"hljs-keyword\">FROM</span> book_review <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          }
+        ]
+      }
+    },
+    "findInLoop": {
+      "path": "packages/benchmark-postgrejs/src/find-in-loop.ts",
+      "html": "<span class=\"hljs-keyword\">async</span> <span class=\"hljs-title function_\">run</span>(<span class=\"hljs-params\">ctx</span>) {\n  <span class=\"hljs-keyword\">const</span> { pool } = ctx;\n  <span class=\"hljs-comment\">// Load all authors</span>\n  <span class=\"hljs-keyword\">const</span> authors = <span class=\"hljs-keyword\">await</span> pool.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;SELECT id, first_name FROM author ORDER BY id&quot;</span>);\n\n  <span class=\"hljs-comment\">// Perform N async operations where N is the number of authors</span>\n  <span class=\"hljs-keyword\">let</span> checksum = <span class=\"hljs-number\">0</span>;\n  <span class=\"hljs-keyword\">await</span> <span class=\"hljs-title class_\">Promise</span>.<span class=\"hljs-title function_\">all</span>(\n    authors.<span class=\"hljs-property\">rows</span>!.<span class=\"hljs-title function_\">map</span>(<span class=\"hljs-title function_\">async</span> (<span class=\"hljs-attr\">author</span>: <span class=\"hljs-built_in\">any</span>, <span class=\"hljs-attr\">i</span>: <span class=\"hljs-built_in\">number</span>) =&gt; {\n      <span class=\"hljs-keyword\">const</span> rating = i + <span class=\"hljs-number\">1</span>;\n      <span class=\"hljs-comment\">// Find reviews for books by this author with the specific rating</span>\n      <span class=\"hljs-keyword\">const</span> reviews = <span class=\"hljs-keyword\">await</span> pool.<span class=\"hljs-title function_\">query</span>(\n        <span class=\"hljs-string\">`SELECT br.rating FROM book_review br\n         JOIN book b ON b.id = br.book_id\n         WHERE br.rating = $1 AND b.author_id = $2`</span>,\n        { <span class=\"hljs-attr\">params</span>: [rating, author.<span class=\"hljs-property\">id</span>] },\n      );\n      checksum += author.<span class=\"hljs-property\">first_name</span>.<span class=\"hljs-property\">length</span>;\n      <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">const</span> review <span class=\"hljs-keyword\">of</span> reviews.<span class=\"hljs-property\">rows</span>!) checksum += review.<span class=\"hljs-property\">rating</span>;\n    }),\n  );\n  <span class=\"hljs-keyword\">return</span> checksum;\n}",
+      "sizes": {
+        "1": [
+          {
+            "calls": 1,
+            "chars": 45,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 1,
+            "chars": 133,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> br.rating <span class=\"hljs-keyword\">FROM</span> book_review br\n           <span class=\"hljs-keyword\">JOIN</span> book b <span class=\"hljs-keyword\">ON</span> b.id = br.book_id\n           <span class=\"hljs-keyword\">WHERE</span> br.rating = <span class=\"hljs-meta\">$1</span> <span class=\"hljs-keyword\">AND</span> b.author_id = <span class=\"hljs-meta\">$2</span>"
+          }
+        ],
+        "10": [
+          {
+            "calls": 1,
+            "chars": 45,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 10,
+            "chars": 133,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> br.rating <span class=\"hljs-keyword\">FROM</span> book_review br\n           <span class=\"hljs-keyword\">JOIN</span> book b <span class=\"hljs-keyword\">ON</span> b.id = br.book_id\n           <span class=\"hljs-keyword\">WHERE</span> br.rating = <span class=\"hljs-meta\">$1</span> <span class=\"hljs-keyword\">AND</span> b.author_id = <span class=\"hljs-meta\">$2</span>"
+          }
+        ],
+        "100": [
+          {
+            "calls": 1,
+            "chars": 45,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author <span class=\"hljs-keyword\">ORDER</span> <span class=\"hljs-keyword\">BY</span> id"
+          },
+          {
+            "calls": 100,
+            "chars": 133,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> br.rating <span class=\"hljs-keyword\">FROM</span> book_review br\n           <span class=\"hljs-keyword\">JOIN</span> book b <span class=\"hljs-keyword\">ON</span> b.id = br.book_id\n           <span class=\"hljs-keyword\">WHERE</span> br.rating = <span class=\"hljs-meta\">$1</span> <span class=\"hljs-keyword\">AND</span> b.author_id = <span class=\"hljs-meta\">$2</span>"
+          }
+        ]
+      }
+    },
+    "simpleCreate": {
+      "path": "packages/benchmark-postgrejs/src/simple-create.ts",
+      "html": "<span class=\"hljs-keyword\">async</span> <span class=\"hljs-title function_\">run</span>(<span class=\"hljs-params\">ctx</span>) {\n  <span class=\"hljs-keyword\">const</span> { pool, seedData } = ctx;\n  <span class=\"hljs-keyword\">const</span> conn = <span class=\"hljs-keyword\">await</span> pool.<span class=\"hljs-title function_\">acquire</span>();\n  <span class=\"hljs-keyword\">try</span> {\n    <span class=\"hljs-comment\">// Keep BEGIN and COMMIT unprepared so pg_stat_statements counts both.</span>\n    <span class=\"hljs-keyword\">await</span> conn.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;BEGIN&quot;</span>, { <span class=\"hljs-attr\">prepare</span>: <span class=\"hljs-literal\">false</span> });\n    <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">authorValues</span>: (<span class=\"hljs-built_in\">number</span> | <span class=\"hljs-built_in\">string</span>)[] = [];\n    <span class=\"hljs-keyword\">const</span> <span class=\"hljs-attr\">authorPlaceholders</span>: <span class=\"hljs-built_in\">string</span>[] = [];\n    seedData.<span class=\"hljs-property\">authors</span>.<span class=\"hljs-title function_\">forEach</span>(<span class=\"hljs-function\">(<span class=\"hljs-params\">author, i</span>) =&gt;</span> {\n      <span class=\"hljs-keyword\">const</span> offset = i * <span class=\"hljs-number\">4</span>;\n      authorPlaceholders.<span class=\"hljs-title function_\">push</span>(<span class=\"hljs-string\">`($<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">1</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">2</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">3</span>}</span>, $<span class=\"hljs-subst\">${offset + <span class=\"hljs-number\">4</span>}</span>)`</span>);\n      authorValues.<span class=\"hljs-title function_\">push</span>(author.<span class=\"hljs-property\">id</span>, author.<span class=\"hljs-property\">firstName</span>, author.<span class=\"hljs-property\">lastName</span>, author.<span class=\"hljs-property\">email</span>);\n    });\n    <span class=\"hljs-keyword\">await</span> conn.<span class=\"hljs-title function_\">query</span>(\n      <span class=\"hljs-string\">`INSERT INTO author (id, first_name, last_name, email) VALUES <span class=\"hljs-subst\">${authorPlaceholders.join(<span class=\"hljs-string\">&quot;, &quot;</span>)}</span>`</span>,\n      { <span class=\"hljs-attr\">params</span>: authorValues },\n    );\n    <span class=\"hljs-keyword\">await</span> conn.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;COMMIT&quot;</span>, { <span class=\"hljs-attr\">prepare</span>: <span class=\"hljs-literal\">false</span> });\n  } <span class=\"hljs-keyword\">catch</span> (e) {\n    <span class=\"hljs-keyword\">await</span> conn.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;ROLLBACK&quot;</span>);\n    <span class=\"hljs-keyword\">throw</span> e;\n  } <span class=\"hljs-keyword\">finally</span> {\n    <span class=\"hljs-keyword\">await</span> pool.<span class=\"hljs-title function_\">release</span>(conn);\n  }\n}",
+      "sizes": {
+        "1": [
+          {
+            "calls": 1,
+            "chars": 5,
+            "html": "<span class=\"hljs-keyword\">BEGIN</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 77,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> author (id, first_name, last_name, email) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>)"
+          },
+          {
+            "calls": 1,
+            "chars": 6,
+            "html": "<span class=\"hljs-keyword\">COMMIT</span>"
+          }
+        ],
+        "10": [
+          {
+            "calls": 1,
+            "chars": 5,
+            "html": "<span class=\"hljs-keyword\">BEGIN</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 270,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> author (id, first_name, last_name, email) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>) <span class=\"hljs-comment\">/* + 9 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 6,
+            "html": "<span class=\"hljs-keyword\">COMMIT</span>"
+          }
+        ],
+        "100": [
+          {
+            "calls": 1,
+            "chars": 5,
+            "html": "<span class=\"hljs-keyword\">BEGIN</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 2551,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> author (id, first_name, last_name, email) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>) <span class=\"hljs-comment\">/* + 99 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 6,
+            "html": "<span class=\"hljs-keyword\">COMMIT</span>"
+          }
+        ],
+        "1000": [
+          {
+            "calls": 1,
+            "chars": 5,
+            "html": "<span class=\"hljs-keyword\">BEGIN</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 28952,
+            "html": "<span class=\"hljs-keyword\">INSERT</span> <span class=\"hljs-keyword\">INTO</span> author (id, first_name, last_name, email) <span class=\"hljs-keyword\">VALUES</span> (<span class=\"hljs-meta\">$1</span>, <span class=\"hljs-meta\">$2</span>, <span class=\"hljs-meta\">$3</span>, <span class=\"hljs-meta\">$4</span>) <span class=\"hljs-comment\">/* + 999 more rows */</span>"
+          },
+          {
+            "calls": 1,
+            "chars": 6,
+            "html": "<span class=\"hljs-keyword\">COMMIT</span>"
+          }
+        ]
+      }
+    },
+    "loadInLoop": {
+      "path": "packages/benchmark-postgrejs/src/load-in-loop.ts",
+      "html": "<span class=\"hljs-keyword\">async</span> <span class=\"hljs-title function_\">run</span>(<span class=\"hljs-params\">ctx</span>) {\n  <span class=\"hljs-keyword\">const</span> { pool } = ctx;\n  <span class=\"hljs-keyword\">const</span> authors = <span class=\"hljs-keyword\">await</span> pool.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">&quot;SELECT id, first_name FROM author&quot;</span>);\n\n  <span class=\"hljs-keyword\">let</span> checksum = <span class=\"hljs-number\">0</span>;\n  <span class=\"hljs-keyword\">await</span> <span class=\"hljs-title class_\">Promise</span>.<span class=\"hljs-title function_\">all</span>(\n    authors.<span class=\"hljs-property\">rows</span>!.<span class=\"hljs-title function_\">map</span>(<span class=\"hljs-title function_\">async</span> (<span class=\"hljs-attr\">author</span>: <span class=\"hljs-built_in\">any</span>) =&gt; {\n      <span class=\"hljs-comment\">// Load the author&#x27;s books using a parameterized query</span>\n      <span class=\"hljs-keyword\">const</span> result = <span class=\"hljs-keyword\">await</span> pool.<span class=\"hljs-title function_\">query</span>(<span class=\"hljs-string\">`SELECT title FROM book WHERE author_id = $1`</span>, { <span class=\"hljs-attr\">params</span>: [author.<span class=\"hljs-property\">id</span>] });\n      checksum += author.<span class=\"hljs-property\">first_name</span>.<span class=\"hljs-property\">length</span>;\n      <span class=\"hljs-keyword\">for</span> (<span class=\"hljs-keyword\">const</span> book <span class=\"hljs-keyword\">of</span> result.<span class=\"hljs-property\">rows</span>!) checksum += book.<span class=\"hljs-property\">title</span>.<span class=\"hljs-property\">length</span>;\n    }),\n  );\n  <span class=\"hljs-keyword\">return</span> checksum;\n}",
+      "sizes": {
+        "1": [
+          {
+            "calls": 1,
+            "chars": 33,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author"
+          },
+          {
+            "calls": 1,
+            "chars": 43,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> title <span class=\"hljs-keyword\">FROM</span> book <span class=\"hljs-keyword\">WHERE</span> author_id = <span class=\"hljs-meta\">$1</span>"
+          }
+        ],
+        "10": [
+          {
+            "calls": 1,
+            "chars": 33,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author"
+          },
+          {
+            "calls": 10,
+            "chars": 43,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> title <span class=\"hljs-keyword\">FROM</span> book <span class=\"hljs-keyword\">WHERE</span> author_id = <span class=\"hljs-meta\">$1</span>"
+          }
+        ],
+        "100": [
+          {
+            "calls": 1,
+            "chars": 33,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> id, first_name <span class=\"hljs-keyword\">FROM</span> author"
+          },
+          {
+            "calls": 100,
+            "chars": 43,
+            "html": "<span class=\"hljs-keyword\">SELECT</span> title <span class=\"hljs-keyword\">FROM</span> book <span class=\"hljs-keyword\">WHERE</span> author_id = <span class=\"hljs-meta\">$1</span>"
           }
         ]
       }

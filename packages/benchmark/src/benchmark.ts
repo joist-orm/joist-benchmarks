@@ -13,7 +13,7 @@ import * as mikro from "benchmark-mikroorm";
 import * as node_pg from "benchmark-node-pg";
 import * as postgres_js from "benchmark-postgres";
 import * as postgrejs from "benchmark-postgrejs";
-import * as prisma from "benchmark-prisma";
+import * as prisma_v6 from "benchmark-prisma-v6";
 import * as prisma_v7 from "benchmark-prisma-v7";
 import * as prisma_v8 from "benchmark-prisma-v8";
 import * as typeorm from "benchmark-typeorm";
@@ -76,10 +76,10 @@ const orms: Record<string, OrmConfig> = {
     library: "@mikro-orm/core",
     headline: true,
   },
-  prisma: {
-    getContext: prisma.getContext,
-    getOperations: prisma.getOperations,
-    workspace: "benchmark-prisma",
+  prisma_v6: {
+    getContext: prisma_v6.getContext,
+    getOperations: prisma_v6.getOperations,
+    workspace: "benchmark-prisma-v6",
     library: "@prisma/client",
   },
   prisma_v7: {

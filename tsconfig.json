@@ -6,7 +6,7 @@
     { "path": "./packages/benchmark-joist-next" },
     { "path": "./packages/benchmark-joist-v2" },
     { "path": "./packages/benchmark-mikroorm" },
-    { "path": "./packages/benchmark-prisma" },
+    { "path": "./packages/benchmark-prisma-v6" },
     { "path": "./packages/benchmark-typeorm" }
   ],
   "files": [],

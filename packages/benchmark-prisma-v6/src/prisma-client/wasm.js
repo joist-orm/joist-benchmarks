@@ -167,7 +167,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/home/stephen/other/joist-benchmarks/packages/benchmark-prisma/src/prisma-client",
+      "value": "/home/stephen/other/joist-benchmarks/packages/benchmark-prisma-v6/src/prisma-client",
       "fromEnvVar": null
     },
     "config": {
@@ -181,7 +181,7 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/home/stephen/other/joist-benchmarks/packages/benchmark-prisma/prisma/schema.prisma",
+    "sourceFilePath": "/home/stephen/other/joist-benchmarks/packages/benchmark-prisma-v6/prisma/schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
@@ -199,12 +199,12 @@ const config = {
     "db": {
       "url": {
         "fromEnvVar": null,
-        "value": "postgresql://postgres:postgres@localhost:5432/benchmark?application_name=prisma"
+        "value": "postgresql://postgres:postgres@localhost:5432/benchmark?application_name=prisma_v6"
       }
     }
   },
-  "inlineSchema": "generator client {\n  provider = \"prisma-client-js\"\n  output   = \"../src/prisma-client\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = \"postgresql://postgres:postgres@localhost:5432/benchmark?application_name=prisma\"\n}\n\nmodel Author {\n  id        Int      @id @default(autoincrement())\n  firstName String   @map(\"first_name\")\n  lastName  String   @map(\"last_name\")\n  email     String   @unique\n  books     Book[]\n  createdAt DateTime @default(now()) @map(\"created_at\")\n  updatedAt DateTime @default(now()) @map(\"updated_at\")\n\n  @@map(\"author\")\n}\n\nmodel Book {\n  id        Int          @id @default(autoincrement())\n  title     String\n  author    Author       @relation(fields: [authorId], references: [id], onDelete: Cascade)\n  authorId  Int          @map(\"author_id\")\n  published DateTime?\n  pages     Int          @default(0)\n  reviews   BookReview[]\n  tags      BookTag[]\n  createdAt DateTime     @default(now()) @map(\"created_at\")\n  updatedAt DateTime     @default(now()) @map(\"updated_at\")\n\n  @@index([authorId])\n  @@map(\"book\")\n}\n\nmodel BookReview {\n  id        Int      @id @default(autoincrement())\n  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)\n  bookId    Int      @map(\"book_id\")\n  rating    Int\n  text      String?\n  createdAt DateTime @default(now()) @map(\"created_at\")\n  updatedAt DateTime @default(now()) @map(\"updated_at\")\n\n  @@index([bookId])\n  @@map(\"book_review\")\n}\n\nmodel Tag {\n  id        Int       @id @default(autoincrement())\n  name      String    @unique\n  books     BookTag[]\n  createdAt DateTime  @default(now()) @map(\"created_at\")\n  updatedAt DateTime  @default(now()) @map(\"updated_at\")\n\n  @@map(\"tag\")\n}\n\nmodel BookTag {\n  book   Book @relation(fields: [bookId], references: [id], onDelete: Cascade)\n  bookId Int  @map(\"book_id\")\n  tag    Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)\n  tagId  Int  @map(\"tag_id\")\n\n  @@id([bookId, tagId])\n  @@index([bookId])\n  @@index([tagId])\n  @@map(\"book_tag\")\n}\n",
-  "inlineSchemaHash": "7e283900603b9f312b8d722e247c42fbc05a7101c2c9e17c6db2420fec3965da",
+  "inlineSchema": "generator client {\n  provider = \"prisma-client-js\"\n  output   = \"../src/prisma-client\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = \"postgresql://postgres:postgres@localhost:5432/benchmark?application_name=prisma_v6\"\n}\n\nmodel Author {\n  id        Int      @id @default(autoincrement())\n  firstName String   @map(\"first_name\")\n  lastName  String   @map(\"last_name\")\n  email     String   @unique\n  books     Book[]\n  createdAt DateTime @default(now()) @map(\"created_at\")\n  updatedAt DateTime @default(now()) @map(\"updated_at\")\n\n  @@map(\"author\")\n}\n\nmodel Book {\n  id        Int          @id @default(autoincrement())\n  title     String\n  author    Author       @relation(fields: [authorId], references: [id], onDelete: Cascade)\n  authorId  Int          @map(\"author_id\")\n  published DateTime?\n  pages     Int          @default(0)\n  reviews   BookReview[]\n  tags      BookTag[]\n  createdAt DateTime     @default(now()) @map(\"created_at\")\n  updatedAt DateTime     @default(now()) @map(\"updated_at\")\n\n  @@index([authorId])\n  @@map(\"book\")\n}\n\nmodel BookReview {\n  id        Int      @id @default(autoincrement())\n  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)\n  bookId    Int      @map(\"book_id\")\n  rating    Int\n  text      String?\n  createdAt DateTime @default(now()) @map(\"created_at\")\n  updatedAt DateTime @default(now()) @map(\"updated_at\")\n\n  @@index([bookId])\n  @@map(\"book_review\")\n}\n\nmodel Tag {\n  id        Int       @id @default(autoincrement())\n  name      String    @unique\n  books     BookTag[]\n  createdAt DateTime  @default(now()) @map(\"created_at\")\n  updatedAt DateTime  @default(now()) @map(\"updated_at\")\n\n  @@map(\"tag\")\n}\n\nmodel BookTag {\n  book   Book @relation(fields: [bookId], references: [id], onDelete: Cascade)\n  bookId Int  @map(\"book_id\")\n  tag    Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)\n  tagId  Int  @map(\"tag_id\")\n\n  @@id([bookId, tagId])\n  @@index([bookId])\n  @@index([tagId])\n  @@map(\"book_tag\")\n}\n",
+  "inlineSchemaHash": "8535142427c0123047f959ceed6c25353a1a24eefeaaf8fc7f997c8629567c35",
   "copyEngine": true
 }
 config.dirname = '/'

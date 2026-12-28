@@ -43,7 +43,7 @@ async function main() {
 
   byId("show-default").onclick = () => update({ orms: headlineOrms(results) });
   byId("show-prisma").onclick = () => {
-    // I.e. `prisma`, `prisma_v7`, and `prisma_v8`.
+    // I.e. `prisma_v6`, `prisma_v7`, and `prisma_v8`.
     update({ orms: Object.keys(results.orms).filter((orm) => orm.startsWith("prisma")) });
   };
   byId("show-all").onclick = () => update({ orms: Object.keys(results.orms) });

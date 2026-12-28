@@ -28,7 +28,7 @@
       "version": "7.2.16",
       "headline": true
     },
-    "prisma": {
+    "prisma_v6": {
       "library": "@prisma/client",
       "version": "6.19.3",
       "headline": false
@@ -95,7 +95,7 @@
           "queries": 7,
           "chars": 5304
         },
-        "prisma": {
+        "prisma_v6": {
           "ms": 20.59,
           "queries": 7,
           "chars": 4684
@@ -162,7 +162,7 @@
           "queries": 11,
           "chars": 53307
         },
-        "prisma": {
+        "prisma_v6": {
           "ms": 45.79,
           "queries": 7,
           "chars": 49728
@@ -224,7 +224,7 @@
           "queries": 59,
           "chars": 527346
         },
-        "prisma": {
+        "prisma_v6": {
           "ms": 273.23,
           "queries": 8,
           "chars": 550355
@@ -291,7 +291,7 @@
           "queries": 4,
           "chars": 536
         },
-        "prisma": {
+        "prisma_v6": {
           "ms": 13.06,
           "queries": 5,
           "chars": 1188
@@ -358,7 +358,7 @@
           "queries": 4,
           "chars": 1475
         },
-        "prisma": {
+        "prisma_v6": {
           "ms": 22.86,
           "queries": 5,
           "chars": 2101
@@ -420,7 +420,7 @@
           "queries": 4,
           "chars": 12728
         },
-        "prisma": {
+        "prisma_v6": {
           "ms": 106.36,
           "queries": 5,
           "chars": 11467
@@ -487,7 +487,7 @@
           "queries": 2,
           "chars": 205
         },
-        "prisma": {
+        "prisma_v6": {
           "ms": 5.51,
           "queries": 2,
           "chars": 657
@@ -554,7 +554,7 @@
           "queries": 11,
           "chars": 1528
         },
-        "prisma": {
+        "prisma_v6": {
           "ms": 8.06,
           "queries": 11,
           "chars": 4538
@@ -616,7 +616,7 @@
           "queries": 101,
           "chars": 14758
         },
-        "prisma": {
+        "prisma_v6": {
           "ms": 18.81,
           "queries": 102,
           "chars": 43336
@@ -683,7 +683,7 @@
           "queries": 3,
           "chars": 134
         },
-        "prisma": {
+        "prisma_v6": {
           "ms": 7.55,
           "queries": 3,
           "chars": 133
@@ -750,7 +750,7 @@
           "queries": 3,
           "chars": 419
         },
-        "prisma": {
+        "prisma_v6": {
           "ms": 7.42,
           "queries": 3,
           "chars": 373
@@ -817,7 +817,7 @@
           "queries": 3,
           "chars": 3800
         },
-        "prisma": {
+        "prisma_v6": {
           "ms": 8.92,
           "queries": 3,
           "chars": 3304
@@ -884,7 +884,7 @@
           "queries": 6,
           "chars": 40370
         },
-        "prisma": {
+        "prisma_v6": {
           "ms": 23.6,
           "queries": 3,
           "chars": 38005
@@ -951,7 +951,7 @@
           "queries": 2,
           "chars": 122
         },
-        "prisma": {
+        "prisma_v6": {
           "ms": 7.73,
           "queries": 3,
           "chars": 763
@@ -1018,7 +1018,7 @@
           "queries": 11,
           "chars": 698
         },
-        "prisma": {
+        "prisma_v6": {
           "ms": 8.8,
           "queries": 3,
           "chars": 805
@@ -1080,7 +1080,7 @@
           "queries": 101,
           "chars": 6458
         },
-        "prisma": {
+        "prisma_v6": {
           "ms": 17.49,
           "queries": 3,
           "chars": 1529

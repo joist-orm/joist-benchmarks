@@ -69,7 +69,7 @@ None of these techniques are unique to Joist, i.e. hand-crafted SQL can obviousl
 The repository is set up as a Yarn v4 workspace with the following projects:
 
 - `packages/seed-data`: Common utilities and database schema definitions
-- `packages/benchmark-prisma`: Prisma benchmark implementation
+- `packages/benchmark-prisma-v6`: Prisma v6 benchmark implementation
 - `packages/benchmark-typeorm`: TypeORM benchmark implementation
 - `packages/benchmark-mikroorm`: MikroORM benchmark implementation
 - ...etc...

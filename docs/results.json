@@ -1,0 +1,1291 @@
+{
+  "date": "2026-12-27",
+  "node": "24.12.0",
+  "latency": 2,
+  "orms": {
+    "node_pg": {
+      "library": "pg",
+      "version": "8.23.1",
+      "headline": false
+    },
+    "postgres_js": {
+      "library": "postgres",
+      "version": "4.4.0",
+      "headline": false
+    },
+    "postgrejs": {
+      "library": "postgrejs",
+      "version": "3.18.2",
+      "headline": false
+    },
+    "typeorm": {
+      "library": "typeorm",
+      "version": "1.1.4",
+      "headline": true
+    },
+    "mikro": {
+      "library": "@mikro-orm/core",
+      "version": "7.2.16",
+      "headline": true
+    },
+    "prisma": {
+      "library": "@prisma/client",
+      "version": "6.19.3",
+      "headline": false
+    },
+    "prisma_v7": {
+      "library": "@prisma/client",
+      "version": "7.10.1",
+      "headline": false
+    },
+    "prisma_v8": {
+      "library": "@prisma/orm-postgres",
+      "version": "8.0.1",
+      "headline": true
+    },
+    "drizzle": {
+      "library": "drizzle-orm",
+      "version": "0.45.4",
+      "headline": true
+    },
+    "joist_next": {
+      "library": "joist-orm",
+      "version": "2.5.0-next.147",
+      "headline": false
+    },
+    "joist_next_pre": {
+      "library": "joist-orm",
+      "version": "2.5.0-next.147",
+      "headline": false
+    },
+    "joist_v1": {
+      "library": "joist-orm",
+      "version": "1.294.0",
+      "headline": false
+    },
+    "joist_v2": {
+      "library": "joist-orm",
+      "version": "2.5.0",
+      "headline": true
+    },
+    "joist_v2_pre": {
+      "library": "joist-orm",
+      "version": "2.5.0",
+      "headline": false
+    }
+  },
+  "rows": [
+    {
+      "operation": "bulkCreate",
+      "size": 1,
+      "description": "Creates 1 authors, 10 books, 100 reviews, 50 tags",
+      "orms": {
+        "node_pg": {
+          "ms": 17.88,
+          "queries": 7,
+          "chars": 3740
+        },
+        "postgres_js": {
+          "ms": 9.21,
+          "queries": 7,
+          "chars": 3183
+        },
+        "postgrejs": {
+          "ms": 18.49,
+          "queries": 5,
+          "chars": 3731
+        },
+        "typeorm": {
+          "ms": 32.6,
+          "queries": 11,
+          "chars": 7231
+        },
+        "mikro": {
+          "ms": 22.8,
+          "queries": 7,
+          "chars": 5304
+        },
+        "prisma": {
+          "ms": 20.59,
+          "queries": 7,
+          "chars": 4684
+        },
+        "prisma_v7": {
+          "ms": 31.63,
+          "queries": 7,
+          "chars": 4684
+        },
+        "prisma_v8": {
+          "ms": 21.01,
+          "queries": 7,
+          "chars": 3829
+        },
+        "drizzle": {
+          "ms": 32.44,
+          "queries": 7,
+          "chars": 6074
+        },
+        "joist_next": {
+          "ms": 6.2,
+          "queries": 7,
+          "chars": 1550
+        },
+        "joist_next_pre": {
+          "ms": 5.54,
+          "queries": 7,
+          "chars": 1550
+        },
+        "joist_v1": {
+          "ms": 20.74,
+          "queries": 7,
+          "chars": 2098
+        },
+        "joist_v2": {
+          "ms": 11.48,
+          "queries": 7,
+          "chars": 1550
+        },
+        "joist_v2_pre": {
+          "ms": 11.33,
+          "queries": 7,
+          "chars": 1550
+        }
+      }
+    },
+    {
+      "operation": "bulkCreate",
+      "size": 10,
+      "description": "Creates 10 authors, 100 books, 1000 reviews, 500 tags",
+      "orms": {
+        "node_pg": {
+          "ms": 30.27,
+          "queries": 7,
+          "chars": 39947
+        },
+        "postgres_js": {
+          "ms": 18.39,
+          "queries": 7,
+          "chars": 34324
+        },
+        "postgrejs": {
+          "ms": 31.62,
+          "queries": 5,
+          "chars": 39936
+        },
+        "typeorm": {
+          "ms": 59.57,
+          "queries": 11,
+          "chars": 61035
+        },
+        "mikro": {
+          "ms": 62.05,
+          "queries": 11,
+          "chars": 53307
+        },
+        "prisma": {
+          "ms": 45.79,
+          "queries": 7,
+          "chars": 49728
+        },
+        "prisma_v7": {
+          "ms": 109.41,
+          "queries": 7,
+          "chars": 49728
+        },
+        "prisma_v8": {
+          "ms": 40.58,
+          "queries": 7,
+          "chars": 40036
+        },
+        "drizzle": {
+          "ms": 56.73,
+          "queries": 7,
+          "chars": 60983
+        },
+        "joist_next": {
+          "ms": 20.35,
+          "queries": 7,
+          "chars": 1550
+        },
+        "joist_next_pre": {
+          "ms": 20.12,
+          "queries": 7,
+          "chars": 1550
+        },
+        "joist_v1": {
+          "ms": 39.86,
+          "queries": 7,
+          "chars": 8849
+        },
+        "joist_v2": {
+          "ms": 29.3,
+          "queries": 7,
+          "chars": 1550
+        },
+        "joist_v2_pre": {
+          "ms": 27.55,
+          "queries": 7,
+          "chars": 1550
+        }
+      }
+    },
+    {
+      "operation": "bulkCreate",
+      "size": 100,
+      "description": "Creates 100 authors, 1000 books, 10000 reviews, 5000 tags",
+      "orms": {
+        "node_pg": {
+          "ms": 141.7,
+          "queries": 7,
+          "chars": 447031
+        },
+        "postgres_js": {
+          "ms": 114.43,
+          "queries": 7,
+          "chars": 391548
+        },
+        "typeorm": {
+          "ms": 308.68,
+          "queries": 11,
+          "chars": 636842
+        },
+        "mikro": {
+          "ms": 426.46,
+          "queries": 59,
+          "chars": 527346
+        },
+        "prisma": {
+          "ms": 273.23,
+          "queries": 8,
+          "chars": 550355
+        },
+        "prisma_v7": {
+          "ms": 724.29,
+          "queries": 8,
+          "chars": 550355
+        },
+        "prisma_v8": {
+          "ms": 218.34,
+          "queries": 7,
+          "chars": 447120
+        },
+        "drizzle": {
+          "ms": 315.8,
+          "queries": 7,
+          "chars": 647887
+        },
+        "joist_next": {
+          "ms": 163.4,
+          "queries": 7,
+          "chars": 1550
+        },
+        "joist_next_pre": {
+          "ms": 163.23,
+          "queries": 7,
+          "chars": 1550
+        },
+        "joist_v1": {
+          "ms": 223.17,
+          "queries": 7,
+          "chars": 85350
+        },
+        "joist_v2": {
+          "ms": 202.58,
+          "queries": 7,
+          "chars": 1550
+        },
+        "joist_v2_pre": {
+          "ms": 201.12,
+          "queries": 7,
+          "chars": 1550
+        }
+      }
+    },
+    {
+      "operation": "bulkLoad",
+      "size": 1,
+      "description": "Loads 1 authors, 10 books, 100 reviews, 50 tags",
+      "orms": {
+        "node_pg": {
+          "ms": 12.45,
+          "queries": 5,
+          "chars": 249
+        },
+        "postgres_js": {
+          "ms": 11.97,
+          "queries": 5,
+          "chars": 267
+        },
+        "postgrejs": {
+          "ms": 12.47,
+          "queries": 5,
+          "chars": 249
+        },
+        "typeorm": {
+          "ms": 6.6,
+          "queries": 1,
+          "chars": 2615
+        },
+        "mikro": {
+          "ms": 13.03,
+          "queries": 4,
+          "chars": 536
+        },
+        "prisma": {
+          "ms": 13.06,
+          "queries": 5,
+          "chars": 1188
+        },
+        "prisma_v7": {
+          "ms": 10.86,
+          "queries": 5,
+          "chars": 1350
+        },
+        "prisma_v8": {
+          "ms": 11.49,
+          "queries": 1,
+          "chars": 2076
+        },
+        "drizzle": {
+          "ms": 9.33,
+          "queries": 1,
+          "chars": 1742
+        },
+        "joist_next": {
+          "ms": 10.78,
+          "queries": 5,
+          "chars": 380
+        },
+        "joist_next_pre": {
+          "ms": 10,
+          "queries": 1,
+          "chars": 714
+        },
+        "joist_v1": {
+          "ms": 11.18,
+          "queries": 5,
+          "chars": 389
+        },
+        "joist_v2": {
+          "ms": 10.84,
+          "queries": 5,
+          "chars": 380
+        },
+        "joist_v2_pre": {
+          "ms": 11.63,
+          "queries": 1,
+          "chars": 714
+        }
+      }
+    },
+    {
+      "operation": "bulkLoad",
+      "size": 10,
+      "description": "Loads 10 authors, 100 books, 1000 reviews, 500 tags",
+      "orms": {
+        "node_pg": {
+          "ms": 14.58,
+          "queries": 5,
+          "chars": 249
+        },
+        "postgres_js": {
+          "ms": 13.28,
+          "queries": 5,
+          "chars": 267
+        },
+        "postgrejs": {
+          "ms": 13.07,
+          "queries": 5,
+          "chars": 249
+        },
+        "typeorm": {
+          "ms": 29.6,
+          "queries": 1,
+          "chars": 2615
+        },
+        "mikro": {
+          "ms": 21.61,
+          "queries": 4,
+          "chars": 1475
+        },
+        "prisma": {
+          "ms": 22.86,
+          "queries": 5,
+          "chars": 2101
+        },
+        "prisma_v7": {
+          "ms": 15.17,
+          "queries": 5,
+          "chars": 4305
+        },
+        "prisma_v8": {
+          "ms": 113.89,
+          "queries": 1,
+          "chars": 2076
+        },
+        "drizzle": {
+          "ms": 89.47,
+          "queries": 1,
+          "chars": 1742
+        },
+        "joist_next": {
+          "ms": 12.73,
+          "queries": 5,
+          "chars": 380
+        },
+        "joist_next_pre": {
+          "ms": 9.62,
+          "queries": 1,
+          "chars": 714
+        },
+        "joist_v1": {
+          "ms": 13.6,
+          "queries": 5,
+          "chars": 389
+        },
+        "joist_v2": {
+          "ms": 13.17,
+          "queries": 5,
+          "chars": 380
+        },
+        "joist_v2_pre": {
+          "ms": 15.4,
+          "queries": 1,
+          "chars": 714
+        }
+      }
+    },
+    {
+      "operation": "bulkLoad",
+      "size": 100,
+      "description": "Loads 100 authors, 1000 books, 10000 reviews, 5000 tags",
+      "orms": {
+        "node_pg": {
+          "ms": 32.34,
+          "queries": 5,
+          "chars": 249
+        },
+        "postgres_js": {
+          "ms": 24.46,
+          "queries": 5,
+          "chars": 267
+        },
+        "typeorm": {
+          "ms": 257.68,
+          "queries": 1,
+          "chars": 2615
+        },
+        "mikro": {
+          "ms": 117.63,
+          "queries": 4,
+          "chars": 12728
+        },
+        "prisma": {
+          "ms": 106.36,
+          "queries": 5,
+          "chars": 11467
+        },
+        "prisma_v7": {
+          "ms": 47.99,
+          "queries": 5,
+          "chars": 40173
+        },
+        "prisma_v8": {
+          "ms": 241.58,
+          "queries": 1,
+          "chars": 2076
+        },
+        "drizzle": {
+          "ms": 124.97,
+          "queries": 1,
+          "chars": 1742
+        },
+        "joist_next": {
+          "ms": 32.31,
+          "queries": 5,
+          "chars": 380
+        },
+        "joist_next_pre": {
+          "ms": 39.58,
+          "queries": 1,
+          "chars": 714
+        },
+        "joist_v1": {
+          "ms": 46.59,
+          "queries": 5,
+          "chars": 389
+        },
+        "joist_v2": {
+          "ms": 40.69,
+          "queries": 5,
+          "chars": 380
+        },
+        "joist_v2_pre": {
+          "ms": 49.3,
+          "queries": 1,
+          "chars": 714
+        }
+      }
+    },
+    {
+      "operation": "findInLoop",
+      "size": 1,
+      "description": "Loads 1 authors and performs 1 find operations in an async map to find reviews with specific ratings",
+      "orms": {
+        "node_pg": {
+          "ms": 4.88,
+          "queries": 2,
+          "chars": 172
+        },
+        "postgres_js": {
+          "ms": 4.68,
+          "queries": 2,
+          "chars": 168
+        },
+        "postgrejs": {
+          "ms": 4.79,
+          "queries": 2,
+          "chars": 160
+        },
+        "typeorm": {
+          "ms": 5.42,
+          "queries": 2,
+          "chars": 824
+        },
+        "mikro": {
+          "ms": 5.87,
+          "queries": 2,
+          "chars": 205
+        },
+        "prisma": {
+          "ms": 5.51,
+          "queries": 2,
+          "chars": 657
+        },
+        "prisma_v7": {
+          "ms": 5.26,
+          "queries": 2,
+          "chars": 659
+        },
+        "prisma_v8": {
+          "ms": 5.87,
+          "queries": 2,
+          "chars": 665
+        },
+        "drizzle": {
+          "ms": 5.02,
+          "queries": 2,
+          "chars": 288
+        },
+        "joist_next": {
+          "ms": 5.11,
+          "queries": 2,
+          "chars": 194
+        },
+        "joist_next_pre": {
+          "ms": 5.24,
+          "queries": 2,
+          "chars": 194
+        },
+        "joist_v1": {
+          "ms": 5.67,
+          "queries": 2,
+          "chars": 194
+        },
+        "joist_v2": {
+          "ms": 5.35,
+          "queries": 2,
+          "chars": 194
+        },
+        "joist_v2_pre": {
+          "ms": 5.27,
+          "queries": 2,
+          "chars": 194
+        }
+      }
+    },
+    {
+      "operation": "findInLoop",
+      "size": 10,
+      "description": "Loads 10 authors and performs 10 find operations in an async map to find reviews with specific ratings",
+      "orms": {
+        "node_pg": {
+          "ms": 5.46,
+          "queries": 11,
+          "chars": 1432
+        },
+        "postgres_js": {
+          "ms": 5.22,
+          "queries": 11,
+          "chars": 1392
+        },
+        "postgrejs": {
+          "ms": 6.33,
+          "queries": 11,
+          "chars": 1312
+        },
+        "typeorm": {
+          "ms": 6.83,
+          "queries": 11,
+          "chars": 5513
+        },
+        "mikro": {
+          "ms": 7.99,
+          "queries": 11,
+          "chars": 1528
+        },
+        "prisma": {
+          "ms": 8.06,
+          "queries": 11,
+          "chars": 4538
+        },
+        "prisma_v7": {
+          "ms": 6.4,
+          "queries": 11,
+          "chars": 4538
+        },
+        "prisma_v8": {
+          "ms": 8.08,
+          "queries": 11,
+          "chars": 4544
+        },
+        "drizzle": {
+          "ms": 6.26,
+          "queries": 11,
+          "chars": 1773
+        },
+        "joist_next": {
+          "ms": 5.97,
+          "queries": 2,
+          "chars": 379
+        },
+        "joist_next_pre": {
+          "ms": 6.01,
+          "queries": 2,
+          "chars": 379
+        },
+        "joist_v1": {
+          "ms": 6.92,
+          "queries": 2,
+          "chars": 379
+        },
+        "joist_v2": {
+          "ms": 6.58,
+          "queries": 2,
+          "chars": 379
+        },
+        "joist_v2_pre": {
+          "ms": 6.11,
+          "queries": 2,
+          "chars": 379
+        }
+      }
+    },
+    {
+      "operation": "findInLoop",
+      "size": 100,
+      "description": "Loads 100 authors and performs 100 find operations in an async map to find reviews with specific ratings",
+      "orms": {
+        "node_pg": {
+          "ms": 29.41,
+          "queries": 101,
+          "chars": 14032
+        },
+        "postgres_js": {
+          "ms": 6.66,
+          "queries": 101,
+          "chars": 13632
+        },
+        "typeorm": {
+          "ms": 36.76,
+          "queries": 101,
+          "chars": 52403
+        },
+        "mikro": {
+          "ms": 38.78,
+          "queries": 101,
+          "chars": 14758
+        },
+        "prisma": {
+          "ms": 18.81,
+          "queries": 102,
+          "chars": 43336
+        },
+        "prisma_v7": {
+          "ms": 36.47,
+          "queries": 101,
+          "chars": 43328
+        },
+        "prisma_v8": {
+          "ms": 50.39,
+          "queries": 101,
+          "chars": 43334
+        },
+        "drizzle": {
+          "ms": 12.07,
+          "queries": 101,
+          "chars": 16623
+        },
+        "joist_next": {
+          "ms": 7.94,
+          "queries": 2,
+          "chars": 379
+        },
+        "joist_next_pre": {
+          "ms": 7.52,
+          "queries": 2,
+          "chars": 379
+        },
+        "joist_v1": {
+          "ms": 12.27,
+          "queries": 2,
+          "chars": 379
+        },
+        "joist_v2": {
+          "ms": 10.1,
+          "queries": 2,
+          "chars": 379
+        },
+        "joist_v2_pre": {
+          "ms": 8.55,
+          "queries": 2,
+          "chars": 379
+        }
+      }
+    },
+    {
+      "operation": "simpleCreate",
+      "size": 1,
+      "description": "Creates 1 authors",
+      "orms": {
+        "node_pg": {
+          "ms": 6.86,
+          "queries": 3,
+          "chars": 88
+        },
+        "postgres_js": {
+          "ms": 6.92,
+          "queries": 3,
+          "chars": 88
+        },
+        "postgrejs": {
+          "ms": 7,
+          "queries": 1,
+          "chars": 77
+        },
+        "typeorm": {
+          "ms": 11.1,
+          "queries": 4,
+          "chars": 489
+        },
+        "mikro": {
+          "ms": 7.78,
+          "queries": 3,
+          "chars": 134
+        },
+        "prisma": {
+          "ms": 7.55,
+          "queries": 3,
+          "chars": 133
+        },
+        "prisma_v7": {
+          "ms": 7.52,
+          "queries": 3,
+          "chars": 133
+        },
+        "prisma_v8": {
+          "ms": 7.54,
+          "queries": 3,
+          "chars": 107
+        },
+        "drizzle": {
+          "ms": 9.3,
+          "queries": 3,
+          "chars": 144
+        },
+        "joist_next": {
+          "ms": 2.61,
+          "queries": 3,
+          "chars": 357
+        },
+        "joist_next_pre": {
+          "ms": 2.57,
+          "queries": 3,
+          "chars": 357
+        },
+        "joist_v1": {
+          "ms": 7.41,
+          "queries": 3,
+          "chars": 357
+        },
+        "joist_v2": {
+          "ms": 7.45,
+          "queries": 3,
+          "chars": 357
+        },
+        "joist_v2_pre": {
+          "ms": 7.64,
+          "queries": 3,
+          "chars": 357
+        }
+      }
+    },
+    {
+      "operation": "simpleCreate",
+      "size": 10,
+      "description": "Creates 10 authors",
+      "orms": {
+        "node_pg": {
+          "ms": 6.97,
+          "queries": 3,
+          "chars": 281
+        },
+        "postgres_js": {
+          "ms": 6.87,
+          "queries": 3,
+          "chars": 245
+        },
+        "postgrejs": {
+          "ms": 6.91,
+          "queries": 1,
+          "chars": 270
+        },
+        "typeorm": {
+          "ms": 9.84,
+          "queries": 4,
+          "chars": 838
+        },
+        "mikro": {
+          "ms": 7.73,
+          "queries": 3,
+          "chars": 419
+        },
+        "prisma": {
+          "ms": 7.42,
+          "queries": 3,
+          "chars": 373
+        },
+        "prisma_v7": {
+          "ms": 8.24,
+          "queries": 3,
+          "chars": 373
+        },
+        "prisma_v8": {
+          "ms": 7.7,
+          "queries": 3,
+          "chars": 300
+        },
+        "drizzle": {
+          "ms": 9.6,
+          "queries": 3,
+          "chars": 499
+        },
+        "joist_next": {
+          "ms": 2.65,
+          "queries": 3,
+          "chars": 357
+        },
+        "joist_next_pre": {
+          "ms": 2.72,
+          "queries": 3,
+          "chars": 357
+        },
+        "joist_v1": {
+          "ms": 7.56,
+          "queries": 3,
+          "chars": 357
+        },
+        "joist_v2": {
+          "ms": 7.52,
+          "queries": 3,
+          "chars": 357
+        },
+        "joist_v2_pre": {
+          "ms": 7.6,
+          "queries": 3,
+          "chars": 357
+        }
+      }
+    },
+    {
+      "operation": "simpleCreate",
+      "size": 100,
+      "description": "Creates 100 authors",
+      "orms": {
+        "node_pg": {
+          "ms": 7.8,
+          "queries": 3,
+          "chars": 2562
+        },
+        "postgres_js": {
+          "ms": 7.66,
+          "queries": 3,
+          "chars": 2166
+        },
+        "postgrejs": {
+          "ms": 7.76,
+          "queries": 1,
+          "chars": 2551
+        },
+        "typeorm": {
+          "ms": 12.34,
+          "queries": 4,
+          "chars": 4640
+        },
+        "mikro": {
+          "ms": 9.1,
+          "queries": 3,
+          "chars": 3800
+        },
+        "prisma": {
+          "ms": 8.92,
+          "queries": 3,
+          "chars": 3304
+        },
+        "prisma_v7": {
+          "ms": 12.28,
+          "queries": 3,
+          "chars": 3304
+        },
+        "prisma_v8": {
+          "ms": 8.17,
+          "queries": 3,
+          "chars": 2581
+        },
+        "drizzle": {
+          "ms": 11.47,
+          "queries": 3,
+          "chars": 4400
+        },
+        "joist_next": {
+          "ms": 3.21,
+          "queries": 3,
+          "chars": 357
+        },
+        "joist_next_pre": {
+          "ms": 3.3,
+          "queries": 3,
+          "chars": 357
+        },
+        "joist_v1": {
+          "ms": 8.41,
+          "queries": 3,
+          "chars": 357
+        },
+        "joist_v2": {
+          "ms": 8.8,
+          "queries": 3,
+          "chars": 357
+        },
+        "joist_v2_pre": {
+          "ms": 8.51,
+          "queries": 3,
+          "chars": 357
+        }
+      }
+    },
+    {
+      "operation": "simpleCreate",
+      "size": 1000,
+      "description": "Creates 1000 authors",
+      "orms": {
+        "node_pg": {
+          "ms": 11.74,
+          "queries": 3,
+          "chars": 28963
+        },
+        "postgres_js": {
+          "ms": 10.96,
+          "queries": 3,
+          "chars": 24967
+        },
+        "postgrejs": {
+          "ms": 11.91,
+          "queries": 1,
+          "chars": 28952
+        },
+        "typeorm": {
+          "ms": 26.66,
+          "queries": 4,
+          "chars": 46242
+        },
+        "mikro": {
+          "ms": 28.1,
+          "queries": 6,
+          "chars": 40370
+        },
+        "prisma": {
+          "ms": 23.6,
+          "queries": 3,
+          "chars": 38005
+        },
+        "prisma_v7": {
+          "ms": 59,
+          "queries": 3,
+          "chars": 38005
+        },
+        "prisma_v8": {
+          "ms": 16.56,
+          "queries": 3,
+          "chars": 28982
+        },
+        "drizzle": {
+          "ms": 26.32,
+          "queries": 3,
+          "chars": 47001
+        },
+        "joist_next": {
+          "ms": 9.68,
+          "queries": 3,
+          "chars": 357
+        },
+        "joist_next_pre": {
+          "ms": 8.81,
+          "queries": 3,
+          "chars": 357
+        },
+        "joist_v1": {
+          "ms": 16.91,
+          "queries": 3,
+          "chars": 357
+        },
+        "joist_v2": {
+          "ms": 16.73,
+          "queries": 3,
+          "chars": 357
+        },
+        "joist_v2_pre": {
+          "ms": 17.33,
+          "queries": 3,
+          "chars": 357
+        }
+      }
+    },
+    {
+      "operation": "loadInLoop",
+      "size": 1,
+      "description": "Loads 1 authors and each author's books individually in a loop",
+      "orms": {
+        "node_pg": {
+          "ms": 5.02,
+          "queries": 2,
+          "chars": 198
+        },
+        "postgres_js": {
+          "ms": 4.65,
+          "queries": 2,
+          "chars": 177
+        },
+        "postgrejs": {
+          "ms": 4.79,
+          "queries": 2,
+          "chars": 180
+        },
+        "typeorm": {
+          "ms": 8.04,
+          "queries": 3,
+          "chars": 2207
+        },
+        "mikro": {
+          "ms": 5.49,
+          "queries": 2,
+          "chars": 122
+        },
+        "prisma": {
+          "ms": 7.73,
+          "queries": 3,
+          "chars": 763
+        },
+        "prisma_v7": {
+          "ms": 7.6,
+          "queries": 3,
+          "chars": 764
+        },
+        "prisma_v8": {
+          "ms": 5.76,
+          "queries": 2,
+          "chars": 1149
+        },
+        "drizzle": {
+          "ms": 5.35,
+          "queries": 2,
+          "chars": 703
+        },
+        "joist_next": {
+          "ms": 5.08,
+          "queries": 2,
+          "chars": 136
+        },
+        "joist_next_pre": {
+          "ms": 4.9,
+          "queries": 2,
+          "chars": 136
+        },
+        "joist_v1": {
+          "ms": 5.26,
+          "queries": 2,
+          "chars": 136
+        },
+        "joist_v2": {
+          "ms": 5.03,
+          "queries": 2,
+          "chars": 136
+        },
+        "joist_v2_pre": {
+          "ms": 4.88,
+          "queries": 2,
+          "chars": 136
+        }
+      }
+    },
+    {
+      "operation": "loadInLoop",
+      "size": 10,
+      "description": "Loads 10 authors and each author's books individually in a loop",
+      "orms": {
+        "node_pg": {
+          "ms": 5.58,
+          "queries": 11,
+          "chars": 1800
+        },
+        "postgres_js": {
+          "ms": 5.15,
+          "queries": 11,
+          "chars": 1590
+        },
+        "postgrejs": {
+          "ms": 6.14,
+          "queries": 11,
+          "chars": 1620
+        },
+        "typeorm": {
+          "ms": 10.62,
+          "queries": 21,
+          "chars": 19343
+        },
+        "mikro": {
+          "ms": 7.67,
+          "queries": 11,
+          "chars": 698
+        },
+        "prisma": {
+          "ms": 8.8,
+          "queries": 3,
+          "chars": 805
+        },
+        "prisma_v7": {
+          "ms": 8.39,
+          "queries": 3,
+          "chars": 807
+        },
+        "prisma_v8": {
+          "ms": 8.89,
+          "queries": 11,
+          "chars": 9384
+        },
+        "drizzle": {
+          "ms": 6.85,
+          "queries": 11,
+          "chars": 6139
+        },
+        "joist_next": {
+          "ms": 5.35,
+          "queries": 2,
+          "chars": 136
+        },
+        "joist_next_pre": {
+          "ms": 5.36,
+          "queries": 2,
+          "chars": 136
+        },
+        "joist_v1": {
+          "ms": 5.63,
+          "queries": 2,
+          "chars": 136
+        },
+        "joist_v2": {
+          "ms": 5.26,
+          "queries": 2,
+          "chars": 136
+        },
+        "joist_v2_pre": {
+          "ms": 5.49,
+          "queries": 2,
+          "chars": 136
+        }
+      }
+    },
+    {
+      "operation": "loadInLoop",
+      "size": 100,
+      "description": "Loads 100 authors and each author's books individually in a loop",
+      "orms": {
+        "node_pg": {
+          "ms": 30.55,
+          "queries": 101,
+          "chars": 17820
+        },
+        "postgres_js": {
+          "ms": 6.86,
+          "queries": 101,
+          "chars": 15720
+        },
+        "typeorm": {
+          "ms": 69.47,
+          "queries": 201,
+          "chars": 190703
+        },
+        "mikro": {
+          "ms": 39.51,
+          "queries": 101,
+          "chars": 6458
+        },
+        "prisma": {
+          "ms": 17.49,
+          "queries": 3,
+          "chars": 1529
+        },
+        "prisma_v7": {
+          "ms": 15.04,
+          "queries": 3,
+          "chars": 1531
+        },
+        "prisma_v8": {
+          "ms": 49.61,
+          "queries": 101,
+          "chars": 91734
+        },
+        "drizzle": {
+          "ms": 21.04,
+          "queries": 101,
+          "chars": 60499
+        },
+        "joist_next": {
+          "ms": 8.77,
+          "queries": 2,
+          "chars": 136
+        },
+        "joist_next_pre": {
+          "ms": 8.61,
+          "queries": 2,
+          "chars": 136
+        },
+        "joist_v1": {
+          "ms": 9.08,
+          "queries": 2,
+          "chars": 136
+        },
+        "joist_v2": {
+          "ms": 8.5,
+          "queries": 2,
+          "chars": 136
+        },
+        "joist_v2_pre": {
+          "ms": 8.22,
+          "queries": 2,
+          "chars": 136
+        }
+      }
+    }
+  ]
+}

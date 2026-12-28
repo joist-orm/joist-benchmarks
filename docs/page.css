@@ -1,0 +1,170 @@
+:root {
+  --bg: #1a1b26;
+  --raised: #24283b;
+  --border: #414868;
+  --text: #c0caf5;
+  --muted: #9aa5ce;
+  --bar: #a9b1d6;
+  --heading: #f7768e;
+  --orm: #4fd6be;
+  --first: #9ece6a;
+  --second: #7fa650;
+  --second-last: #cf6679;
+  --last: #ff7a93;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 1rem;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    0.8125rem/1.4 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+header p,
+.hint {
+  margin: 0.5rem 0;
+  color: var(--muted);
+}
+
+a {
+  color: var(--orm);
+}
+
+fieldset {
+  margin: 1rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+}
+
+#orms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+button {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--orm);
+  outline-offset: 1px;
+}
+
+small {
+  color: var(--muted);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  font-weight: normal;
+}
+
+/* Keep the operation visible while the visitor scrolls sideways through many ORMs. */
+tr > :first-child {
+  position: sticky;
+  left: 0;
+  background: var(--bg);
+}
+
+.summary > :first-child {
+  background: var(--raised);
+}
+
+thead th {
+  color: var(--heading);
+}
+
+thead th.orm {
+  color: var(--orm);
+  text-align: center;
+  white-space: nowrap;
+}
+
+thead small {
+  display: block;
+}
+
+.summary {
+  background: var(--raised);
+}
+
+.description {
+  min-width: 14rem;
+  max-width: 24rem;
+  color: var(--muted);
+}
+
+.cell {
+  min-width: 7.5rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.bar {
+  height: 0.75rem;
+  margin: 0.125rem auto;
+  width: 5.5rem;
+  background: var(--border);
+}
+
+.bar > div {
+  height: 100%;
+  background: var(--bar);
+}
+
+.first {
+  color: var(--first);
+  font-weight: bold;
+}
+
+.second {
+  color: var(--second);
+}
+
+.secondLast {
+  color: var(--second-last);
+}
+
+.last {
+  color: var(--last);
+  font-weight: bold;
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Joist ORM Benchmarks</title>
+    <link rel="stylesheet" href="./page.css" />
+    <script type="module" src="./page.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Joist ORM Benchmarks</h1>
+      <p id="run">Loading results…</p>
+      <p>
+        Times average the 8 fastest of 10 runs, so lower is better. <code>#q</code> is the number of queries, followed
+        by the size of their SQL. <a href="https://github.com/joist-orm/joist-benchmarks">Source and methodology</a>
+      </p>
+    </header>
+    <main id="results" hidden>
+      <fieldset>
+        <legend>ORMs</legend>
+        <div id="orms"></div>
+        <button type="button" id="show-default">Latest versions</button>
+        <button type="button" id="show-all">Show all</button>
+      </fieldset>
+      <p class="hint">
+        Press a size to sort the ORM columns by that row.
+        <button type="button" id="toggle-all"></button>
+      </p>
+      <div class="scroll" role="region" aria-label="Benchmark results" tabindex="0">
+        <table id="table"></table>
+      </div>
+    </main>
+    <noscript>This page needs JavaScript to show the results.</noscript>
+  </body>
+</html>

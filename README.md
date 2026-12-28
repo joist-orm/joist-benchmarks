@@ -6,7 +6,9 @@ Alpha -- this benchmark hasn't been audited by anyone, and is still a WIP.
 
 ## Current Results
 
-![Current benchmark results](./2026-02-16-results.png)
+[![Benchmark results for the latest version of each ORM](./docs/results.svg)](https://joist-orm.github.io/joist-benchmarks/)
+
+See the [full results](https://joist-orm.github.io/joist-benchmarks/) to sort, collapse, and compare every ORM version and driver.
 
 This project benchmarks the performance of various TypeScript ORMs:
 
@@ -96,6 +98,18 @@ yarn benchmark
 # Or run individual orms/operations
 yarn benchmark --orm joist joist_v2 --op bulkCreate
 ```
+
+### Publishing Results
+
+```bash
+yarn benchmark --save
+```
+
+This runs every ORM and driver, including the WIP variants, and overwrites `docs/results.json` and `docs/results.svg`. Commit both files: the README shows the SVG, and GitHub Pages serves the full table from `docs/` on `main`.
+
+To view the full table locally, run `npx serve docs`. Browsers block the page's scripts if you open `index.html` as a file.
+
+When you add an ORM's new major version, move `headline: true` to it in `packages/benchmark/src/benchmark.ts`. The README and the page's default view only show the headline ORMs.
 
 ## Pipeline Benchmarks
 

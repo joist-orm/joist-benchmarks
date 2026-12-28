@@ -11,6 +11,10 @@ services:
       - "shared_preload_libraries=pg_stat_statements"
       - "-c"
       - "pg_stat_statements.track=all"
+      # Every ORM keeps its own connection pool open for the whole run. Together, the 14 ORMs and drivers in
+      # `yarn benchmark --save` need more than Postgres's default limit of 100 connections.
+      - "-c"
+      - "max_connections=300"
       # fsync=off gives pipeline's sequential w/30 statements ~1.5ms/iteration, while
       # leaving it on doubles it to 3.5ms, both going through toxiproxy but w/0ms latency
       # Granted, we "want latency" for our tests, but deterministic latency.

@@ -7,16 +7,22 @@ export const findInLoop: PrismaOperation = {
     await bulkCreate.run(ctx);
   },
 
-  async run({ prisma, size }) {
-    const authors = await prisma.author.findMany();
+  async run(ctx) {
+    const { prisma } = ctx;
+    const authors = await prisma.author.findMany({ select: { id: true, firstName: true }, orderBy: { id: "asc" } });
     // Perform N async operations where N is the number of authors
+    let checksum = 0;
     await Promise.all(
       authors.map(async (author, i) => {
         const rating = i + 1;
-        await prisma.bookReview.findMany({
+        const reviews = await prisma.bookReview.findMany({
+          select: { rating: true },
           where: { rating, book: { authorId: author.id } },
         });
+        checksum += author.firstName.length;
+        for (const review of reviews) checksum += review.rating;
       }),
     );
+    return checksum;
   },
 };

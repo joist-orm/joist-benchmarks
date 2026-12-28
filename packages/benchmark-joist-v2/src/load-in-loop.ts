@@ -14,10 +14,14 @@ export const loadInLoop: JoistOperation = {
     const em = new EntityManager({}, { driver, preloadPlugin });
     const authors = await em.find(Author, {});
 
+    let checksum = 0;
     await Promise.all(
       authors.map(async (author) => {
-        await author.books.load();
-      })
+        const books = await author.books.load();
+        checksum += author.firstName.length;
+        for (const book of books) checksum += book.title.length;
+      }),
     );
+    return checksum;
   },
 };

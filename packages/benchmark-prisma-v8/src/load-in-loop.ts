@@ -9,12 +9,19 @@ export const loadInLoop: PrismaOperation = {
 
   async run(ctx) {
     const { Author } = ctx.db.orm.public;
-    const authors = await Author.all();
+    const authors = await Author.select("id", "firstName").all();
 
+    let checksum = 0;
     await Promise.all(
       authors.map(async (author) => {
-        await Author.whereUnique({ id: author.id }).include("books").first();
+        const result = await Author.whereUnique({ id: author.id })
+          .select("id")
+          .include("books", (books) => books.select("title"))
+          .firstOrThrow();
+        checksum += author.firstName.length;
+        for (const book of result.books) checksum += book.title.length;
       }),
     );
+    return checksum;
   },
 };

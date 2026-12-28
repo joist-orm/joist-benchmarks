@@ -9,9 +9,11 @@ export const bulkLoad: TypeOrmOperation = {
     await bulkCreate.run(ctx);
   },
 
-  async run({ dataSource, size }) {
+  async run(ctx) {
+    const { dataSource } = ctx;
     const authorRepository = dataSource.getRepository(Author);
-    await authorRepository.find({
+    const authors = await authorRepository.find({
+      select: { firstName: true, books: { title: true, reviews: { rating: true }, tags: { name: true } } },
       relations: {
         books: {
           reviews: true,
@@ -20,5 +22,16 @@ export const bulkLoad: TypeOrmOperation = {
       },
       order: { id: "ASC" },
     });
+
+    let checksum = 0;
+    for (const author of authors) {
+      checksum += author.firstName.length;
+      for (const book of author.books) {
+        checksum += book.title.length;
+        for (const review of book.reviews) checksum += review.rating;
+        for (const tag of book.tags) checksum += tag.name.length;
+      }
+    }
+    return checksum;
   },
 };

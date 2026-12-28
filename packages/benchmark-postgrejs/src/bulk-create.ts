@@ -47,15 +47,18 @@ export const bulkCreate: PostgrejsOperation = {
         );
       }
 
-      // Insert reviews
-      if (seedData.reviews.length > 0) {
-        const reviewValues: any[] = [];
+      // PostgreJS encodes the parameter count as a signed 16-bit integer. Each review needs four parameters.
+      const reviewsPerInsert = Math.floor(32767 / 4);
+      for (let start = 0; start < seedData.reviews.length; start += reviewsPerInsert) {
+        const reviewValues: (number | string)[] = [];
         const reviewPlaceholders: string[] = [];
-        seedData.reviews.forEach((review, i) => {
-          const offset = i * 4;
+        const end = Math.min(start + reviewsPerInsert, seedData.reviews.length);
+        for (let i = start; i < end; i++) {
+          const review = seedData.reviews[i];
+          const offset = reviewValues.length;
           reviewPlaceholders.push(`($${offset + 1}, $${offset + 2}, $${offset + 3}, $${offset + 4})`);
           reviewValues.push(review.id, review.bookId, review.rating, review.text);
-        });
+        }
         await conn.query(
           `INSERT INTO book_review (id, book_id, rating, text) VALUES ${reviewPlaceholders.join(", ")}`,
           { params: reviewValues },

@@ -7,22 +7,27 @@ export const findInLoop: PostgrejsOperation = {
     await bulkCreate.run(ctx);
   },
 
-  async run({ pool }) {
+  async run(ctx) {
+    const { pool } = ctx;
     // Load all authors
-    const authors = await pool.query("SELECT * FROM author ORDER BY id");
+    const authors = await pool.query("SELECT id, first_name FROM author ORDER BY id");
 
     // Perform N async operations where N is the number of authors
+    let checksum = 0;
     await Promise.all(
       authors.rows!.map(async (author: any, i: number) => {
         const rating = i + 1;
         // Find reviews for books by this author with the specific rating
-        await pool.query(
-          `SELECT br.* FROM book_review br
+        const reviews = await pool.query(
+          `SELECT br.rating FROM book_review br
            JOIN book b ON b.id = br.book_id
            WHERE br.rating = $1 AND b.author_id = $2`,
           { params: [rating, author.id] },
         );
+        checksum += author.first_name.length;
+        for (const review of reviews.rows!) checksum += review.rating;
       }),
     );
+    return checksum;
   },
 };

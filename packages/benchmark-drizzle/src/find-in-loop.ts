@@ -9,17 +9,27 @@ export const findInLoop: DrizzleOperation = {
     await bulkCreate.run(ctx);
   },
 
-  async run({ db, size }) {
+  async run(ctx) {
+    const { db } = ctx;
     // Load all authors
-    const authors = await db.query.authors.findMany({ orderBy: schema.authors.id });
+    const authors = await db.query.authors.findMany({
+      columns: { id: true, firstName: true },
+      orderBy: schema.authors.id,
+    });
     // Perform N async operations where N is the number of authors
+    let checksum = 0;
     await Promise.all(
       authors.map(async (author, i) => {
         const rating = i + 1;
-        await db.query.bookReviews.findMany({
-          where: and(eq(schema.bookReviews.rating, rating), eq(schema.authors.id, author.id)),
-        });
+        const reviews = await db
+          .select({ rating: schema.bookReviews.rating })
+          .from(schema.bookReviews)
+          .innerJoin(schema.books, eq(schema.books.id, schema.bookReviews.bookId))
+          .where(and(eq(schema.bookReviews.rating, rating), eq(schema.books.authorId, author.id)));
+        checksum += author.firstName.length;
+        for (const review of reviews) checksum += review.rating;
       }),
     );
+    return checksum;
   },
 };

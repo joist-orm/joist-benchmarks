@@ -8,15 +8,28 @@ export const bulkLoad: MikroOperation = {
     await bulkCreate.run(ctx);
   },
 
-  async run({ orm, size }) {
+  async run(ctx) {
+    const { orm } = ctx;
     const em = orm.em.fork();
     const authorRepository = em.getRepository(Author);
-    await authorRepository.find(
+    const authors = await authorRepository.find(
       {},
       {
+        fields: ["firstName", "books.title", "books.reviews.rating", "books.tags.name"],
         populate: ["books", "books.reviews", "books.tags"],
         orderBy: { id: "ASC" },
       },
     );
+
+    let checksum = 0;
+    for (const author of authors) {
+      checksum += author.firstName.length;
+      for (const book of author.books) {
+        checksum += book.title.length;
+        for (const review of book.reviews) checksum += review.rating;
+        for (const tag of book.tags) checksum += tag.name.length;
+      }
+    }
+    return checksum;
   },
 };

@@ -26,7 +26,15 @@ The current focus is not on load (many concurrent requests), but just single-req
 - Loading a tree of data with various sizes, i.e. for creating a JSON response (bulkLoad)
 - etc.
 
-Where we look for:
+Each adapter computes a numeric checksum during the timed read so every adapter uses the same application data.
+Adapters can select just the columns they need. The runner checks the result against the seed data after timing each sample.
+
+- `loadInLoop` sums the lengths of authors' first names and their books' titles.
+- `bulkLoad` also adds each review's rating and the length of each tag name for each book that uses it.
+- `findInLoop` adds each author's first-name length and the ratings of matching reviews of that author's books.
+  The adapter sorts authors by ID and searches for rating 1 for the first author, rating 2 for the second, and so on.
+
+We measure:
 
 - How long the operation takes (latency)
 - How many queries the ORM used to perform the operation
@@ -94,11 +102,11 @@ docker compose up -d
 # Generate json files with seed data (one time)
 yarn generate-seed-data
 
-# Run all benchmarks
+# Run all ORM benchmarks without the database drivers
 yarn benchmark
 
 # Or run individual orms/operations
-yarn benchmark --orm joist joist_v2 --op bulkCreate
+yarn benchmark --orm joist_next joist_v2 --op bulkCreate
 ```
 
 ### Publishing Results
@@ -107,7 +115,8 @@ yarn benchmark --orm joist joist_v2 --op bulkCreate
 yarn benchmark --save
 ```
 
-This runs every released ORM and driver. It skips `joist_next` and `joist_next_preload`, which benchmark an unreleased version of Joist. To run those, pass `--orm joist_next joist_next_preload` without `--save`.
+By default, `yarn benchmark` runs both Joist Next configurations. `joist_next_preload` enables `JsonAggregatePreloader`.
+Add `--save` to include all three database drivers and publish the results.
 
 `--save` overwrites three files in `docs/`. Commit all of them:
 
@@ -117,7 +126,8 @@ This runs every released ORM and driver. It skips `joist_next` and `joist_next_p
 
 To view the full table locally, run `npx serve docs`. Browsers block the page's scripts if you open `index.html` as a file.
 
-When you add an ORM's new major version, move `headline: true` to it in `packages/benchmark/src/benchmark.ts`. The README and the page's default view only show the headline ORMs.
+When you add a new stable major version of an ORM, move `headline: true` to its entry in `packages/benchmark/src/benchmark.ts`.
+The README shows those stable versions. The interactive table also shows both Joist Next configurations by default.
 
 ## Pipeline Benchmarks
 

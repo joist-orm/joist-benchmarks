@@ -1,4 +1,4 @@
-import { buildTable, formatSize, headlineOrms, listRows } from "./table.mjs";
+import { buildTable, drivers, formatSize, listRows } from "./table.mjs";
 
 /** @import { Details, OperationDetails, Results, SizeRow, Statement, Table, TableCell, TableRow } from "./table.mjs" */
 
@@ -41,12 +41,12 @@ async function main() {
     draw(results, view, update);
   }
 
-  byId("show-default").onclick = () => update({ orms: headlineOrms(results) });
-  byId("show-prisma").onclick = () => {
-    // I.e. `prisma_v6`, `prisma_v7`, and `prisma_v8`.
-    update({ orms: Object.keys(results.orms).filter((orm) => orm.startsWith("prisma")) });
-  };
-  byId("show-all").onclick = () => update({ orms: Object.keys(results.orms) });
+  const orms = Object.keys(results.orms);
+  byId("show-default").onclick = () => update({ orms: latestVersions(results) });
+  byId("show-joist").onclick = () => update({ orms: orms.filter((orm) => orm.startsWith("joist_")) });
+  byId("show-prisma").onclick = () => update({ orms: orms.filter((orm) => orm.startsWith("prisma_")) });
+  byId("show-drivers").onclick = () => update({ orms: orms.filter((orm) => drivers.includes(orm)) });
+  byId("show-all").onclick = () => update({ orms });
   byId("toggle-all").onclick = () => {
     const operations = buildTable(results, []).groups.map((group) => group.operation);
     update({ collapsed: view.collapsed.length > 0 ? [] : operations });
@@ -291,7 +291,7 @@ function readView(results) {
 
   const table = buildTable(results, []);
   return {
-    orms: orms ? Object.keys(results.orms).filter((orm) => orms.includes(orm)) : headlineOrms(results),
+    orms: orms ? Object.keys(results.orms).filter((orm) => orms.includes(orm)) : latestVersions(results),
     sort: listRows(table).find((row) => row.id === sort)?.id ?? "total",
     collapsed: table.groups.map((group) => group.operation).filter((operation) => collapsed.includes(operation)),
   };
@@ -305,11 +305,19 @@ function readView(results) {
  */
 function writeView(results, view) {
   const params = [];
-  if (view.orms.join() !== headlineOrms(results).join()) params.push(`orms=${view.orms.join(",")}`);
+  if (view.orms.join() !== latestVersions(results).join()) params.push(`orms=${view.orms.join(",")}`);
   if (view.sort !== "total") params.push(`sort=${view.sort}`);
   if (view.collapsed.length > 0) params.push(`collapsed=${view.collapsed.join(",")}`);
   // Join by hand, because `URLSearchParams` would turn each comma into `%2C`.
   history.replaceState(null, "", params.length > 0 ? `?${params.join("&")}` : location.pathname);
+}
+
+/**
+ * Returns the default columns for the interactive table: the README's ORMs plus Joist Next configurations.
+ * @param {Results} results
+ */
+function latestVersions(results) {
+  return Object.keys(results.orms).filter((orm) => results.orms[orm].headline || orm.startsWith("joist_next"));
 }
 
 /** @param {string} id */

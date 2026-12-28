@@ -7,22 +7,23 @@ export const loadInLoop: NodePgOperation = {
     await bulkCreate.run(ctx);
   },
 
-  async run({ pool }) {
-    const authors = await pool.query("SELECT * FROM author");
+  async run(ctx) {
+    const { pool } = ctx;
+    const authors = await pool.query("SELECT id, first_name FROM author");
 
+    let checksum = 0;
     await Promise.all(
       authors.rows.map(async (author) => {
-        // Load author with their books using prepared statement
+        // Load the author's books using a prepared statement
         const result = await pool.query({
-          name: "load-author-with-books",
-          text: `SELECT a.*, b.id as book_id, b.title, b.published, b.pages
-                 FROM author a
-                 LEFT JOIN book b ON b.author_id = a.id
-                 WHERE a.id = $1`,
+          name: "load-books-by-author",
+          text: `SELECT title FROM book WHERE author_id = $1`,
           values: [author.id],
         });
-        return result.rows;
+        checksum += author.first_name.length;
+        for (const book of result.rows) checksum += book.title.length;
       }),
     );
+    return checksum;
   },
 };

@@ -1,10 +1,9 @@
 import { bulkCreate } from "./bulk-create.ts";
 import { Author, BookReview } from "./entities.ts";
-import { cleanDatabase, MikroOperation } from "./index.ts";
+import type { MikroOperation } from "./index.ts";
 
 export const findInLoop: MikroOperation = {
   async beforeEach(ctx) {
-    await cleanDatabase(ctx.orm);
     await bulkCreate.run(ctx);
   },
 

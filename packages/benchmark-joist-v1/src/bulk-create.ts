@@ -1,11 +1,7 @@
 import { Author, Book, BookReview, EntityManager, Tag } from "./entities/index.ts";
-import { cleanDatabase, JoistOperation } from "./index.ts";
+import type { JoistOperation } from "./index.ts";
 
 export const bulkCreate: JoistOperation = {
-  async beforeEach(ctx) {
-    await cleanDatabase(ctx);
-  },
-
   async run(ctx) {
     const { driver, seedData } = ctx;
     const em = new EntityManager({}, { driver });

@@ -1,9 +1,8 @@
 import { bulkCreate } from "./bulk-create.ts";
-import { cleanDatabase, NodePgOperation } from "./index.ts";
+import type { NodePgOperation } from "./index.ts";
 
 export const loadInLoop: NodePgOperation = {
   async beforeEach(ctx) {
-    await cleanDatabase(ctx);
     await bulkCreate.run(ctx);
   },
 

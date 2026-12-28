@@ -1,10 +1,6 @@
-import { cleanDatabase, type PrismaOperation } from "./index.ts";
+import type { PrismaOperation } from "./index.ts";
 
 export const bulkCreate: PrismaOperation = {
-  async beforeEach(ctx) {
-    await cleanDatabase(ctx);
-  },
-
   async run(ctx) {
     const { db, seedData } = ctx;
     // `Book.published` is typed as a `Date`, but `getData` parses JSON, so it's a string at runtime.

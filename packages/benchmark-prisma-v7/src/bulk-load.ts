@@ -1,9 +1,8 @@
-import { PrismaOperation, cleanDatabase } from "./index.ts";
+import type { PrismaOperation } from "./index.ts";
 import { bulkCreate } from "./bulk-create.ts";
 
 export const bulkLoad: PrismaOperation = {
   async beforeEach(ctx) {
-    await cleanDatabase();
     await bulkCreate.run(ctx);
   },
 

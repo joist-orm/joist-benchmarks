@@ -1,9 +1,8 @@
 import { bulkCreate } from "./bulk-create.ts";
-import { cleanDatabase, DrizzleOperation } from "./index.ts";
+import type { DrizzleOperation } from "./index.ts";
 
 export const bulkLoad: DrizzleOperation = {
   async beforeEach(ctx) {
-    await cleanDatabase(ctx);
     await bulkCreate.run(ctx);
   },
 

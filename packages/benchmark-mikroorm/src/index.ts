@@ -25,7 +25,3 @@ export async function getContext(): Promise<Pick<MikroContext, "orm" | "shutdown
 export function getOperations(): AllOperations<MikroContext> {
   return { bulkCreate, bulkLoad, simpleCreate, loadInLoop, findInLoop };
 }
-
-export async function cleanDatabase(orm: MikroORM): Promise<void> {
-  await orm.em.getConnection().execute("TRUNCATE book_tag, book_review, book, author, tag RESTART IDENTITY CASCADE");
-}

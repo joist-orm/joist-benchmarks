@@ -1,10 +1,6 @@
-import { cleanDatabase, PostgrejsOperation } from "./index.ts";
+import type { PostgrejsOperation } from "./index.ts";
 
 export const simpleCreate: PostgrejsOperation = {
-  async beforeEach(ctx) {
-    await cleanDatabase(ctx);
-  },
-
   async run(ctx) {
     const { pool, seedData } = ctx;
     const conn = await pool.acquire();

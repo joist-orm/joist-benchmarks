@@ -19,11 +19,3 @@ export async function getContext(): Promise<Pick<NodePgContext, "pool" | "shutdo
   const pool = new Pool({ connectionString: getDatabaseUrl("node_pg"), pipeline: true });
   return { pool, shutdown: () => pool.end() };
 }
-
-export async function cleanDatabase(ctx: NodePgContext): Promise<void> {
-  await ctx.pool.query("DELETE FROM book_tag");
-  await ctx.pool.query("DELETE FROM book_review");
-  await ctx.pool.query("DELETE FROM book");
-  await ctx.pool.query("DELETE FROM author");
-  await ctx.pool.query("DELETE FROM tag");
-}

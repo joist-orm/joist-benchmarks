@@ -1,11 +1,7 @@
-import { cleanDatabase, DrizzleOperation } from "./index.ts";
+import type { DrizzleOperation } from "./index.ts";
 import * as schema from "./schema.ts";
 
 export const bulkCreate: DrizzleOperation = {
-  async beforeEach(ctx) {
-    await cleanDatabase(ctx);
-  },
-
   async run({ db, seedData }) {
     // Convert string dates back to Date objects
     const books = seedData.books.map((book) => ({

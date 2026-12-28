@@ -30,11 +30,3 @@ export async function getContext(): Promise<Pick<PostgrejsContext, "pool" | "shu
   });
   return { pool, shutdown: () => pool.close() };
 }
-
-export async function cleanDatabase(ctx: PostgrejsContext): Promise<void> {
-  await ctx.pool.query("DELETE FROM book_tag");
-  await ctx.pool.query("DELETE FROM book_review");
-  await ctx.pool.query("DELETE FROM book");
-  await ctx.pool.query("DELETE FROM author");
-  await ctx.pool.query("DELETE FROM tag");
-}

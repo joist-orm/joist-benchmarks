@@ -1,10 +1,6 @@
-import { cleanDatabase, NodePgOperation } from "./index.ts";
+import type { NodePgOperation } from "./index.ts";
 
 export const bulkCreate: NodePgOperation = {
-  async beforeEach(ctx) {
-    await cleanDatabase(ctx);
-  },
-
   async run(ctx) {
     const { pool, seedData } = ctx;
     const client = await pool.connect();

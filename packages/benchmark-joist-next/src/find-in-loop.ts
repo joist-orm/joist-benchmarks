@@ -1,10 +1,9 @@
 import { bulkCreate } from "./bulk-create.ts";
 import { Author, BookReview, EntityManager } from "./entities/index.ts";
-import { cleanDatabase, type JoistOperation } from "./index.ts";
+import type { JoistOperation } from "./index.ts";
 
 export const findInLoop: JoistOperation = {
   async beforeEach(ctx) {
-    await cleanDatabase(ctx);
     await bulkCreate.run(ctx);
   },
 

@@ -1,11 +1,9 @@
-import { cleanDatabase } from "./index.ts";
 import { bulkCreate } from "./bulk-create.ts";
 import { Author, BookReview } from "./entities.ts";
-import { TypeOrmOperation } from "./index.ts";
+import type { TypeOrmOperation } from "./index.ts";
 
 export const findInLoop: TypeOrmOperation = {
   async beforeEach(ctx) {
-    await cleanDatabase(ctx.dataSource);
     await bulkCreate.run(ctx);
   },
 

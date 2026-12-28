@@ -24,11 +24,3 @@ export async function getContext(): Promise<Pick<PostgresContext, "sql" | "shutd
   });
   return { sql, shutdown: () => sql.end() };
 }
-
-export async function cleanDatabase(ctx: PostgresContext): Promise<void> {
-  await ctx.sql`DELETE FROM book_tag`;
-  await ctx.sql`DELETE FROM book_review`;
-  await ctx.sql`DELETE FROM book`;
-  await ctx.sql`DELETE FROM author`;
-  await ctx.sql`DELETE FROM tag`;
-}

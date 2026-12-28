@@ -1,11 +1,10 @@
 import { bulkCreate } from "./bulk-create.ts";
-import { cleanDatabase, DrizzleOperation } from "./index.ts";
+import type { DrizzleOperation } from "./index.ts";
 import { eq } from "drizzle-orm";
 import * as schema from "./schema.ts";
 
 export const loadInLoop: DrizzleOperation = {
   async beforeEach(ctx) {
-    await cleanDatabase(ctx);
     await bulkCreate.run(ctx);
   },
 

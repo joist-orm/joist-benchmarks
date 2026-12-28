@@ -20,11 +20,3 @@ export async function getContext(): Promise<Pick<DrizzleOrmContext, "db" | "shut
   const db = drizzle(sql, { schema });
   return { db, shutdown: () => sql.end() };
 }
-
-export async function cleanDatabase(ctx: DrizzleOrmContext): Promise<void> {
-  await ctx.db.delete(schema.bookTags);
-  await ctx.db.delete(schema.bookReviews);
-  await ctx.db.delete(schema.books);
-  await ctx.db.delete(schema.authors);
-  await ctx.db.delete(schema.tags);
-}

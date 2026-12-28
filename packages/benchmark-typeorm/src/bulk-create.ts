@@ -1,11 +1,7 @@
 import { Author, Book, BookReview, BookTag, Tag } from "./entities.ts";
-import { cleanDatabase, TypeOrmOperation } from "./index.ts";
+import type { TypeOrmOperation } from "./index.ts";
 
 export const bulkCreate: TypeOrmOperation = {
-  async beforeEach(ctx) {
-    await cleanDatabase(ctx.dataSource);
-  },
-
   async run(ctx) {
     const { dataSource, seedData } = ctx;
 

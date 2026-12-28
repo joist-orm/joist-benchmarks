@@ -1,10 +1,6 @@
-import { cleanDatabase, PostgresOperation } from "./index.ts";
+import type { PostgresOperation } from "./index.ts";
 
 export const simpleCreate: PostgresOperation = {
-  async beforeEach(ctx) {
-    await cleanDatabase(ctx);
-  },
-
   async run({ sql, seedData }) {
     await sql.begin(async (sql) => {
       // Map to snake_case column names

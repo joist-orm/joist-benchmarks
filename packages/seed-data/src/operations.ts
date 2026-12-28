@@ -27,7 +27,8 @@ export type Context = {
  * two implementations, etc.
  */
 export type Operation<C extends Context> = {
-  beforeEach(ctx: C): Promise<void>;
+  /** Reads seed the empty tables before timing. Writes start with empty tables and omit this hook. */
+  beforeEach?(ctx: C): Promise<void>;
   /** Reads return a checksum of the application data. Writes return nothing. */
   run(ctx: C): Promise<number | void>;
 };

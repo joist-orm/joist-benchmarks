@@ -1,11 +1,10 @@
 import { bulkCreate } from "./bulk-create.ts";
 import { Author, EntityManager } from "./entities/index.ts";
-import { cleanDatabase, JoistOperation } from "./index.ts";
+import type { JoistOperation } from "./index.ts";
 import { JsonAggregatePreloader } from "joist-orm";
 
 export const bulkLoad: JoistOperation = {
   async beforeEach(ctx) {
-    await cleanDatabase(ctx);
     await bulkCreate.run(ctx);
   },
 

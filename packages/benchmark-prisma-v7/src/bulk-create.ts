@@ -1,10 +1,6 @@
-import { cleanDatabase, PrismaOperation } from "./index.ts";
+import type { PrismaOperation } from "./index.ts";
 
 export const bulkCreate: PrismaOperation = {
-  async beforeEach() {
-    await cleanDatabase();
-  },
-
   async run({ prisma, seedData }) {
     await prisma.$transaction(async (tx) => {
       await tx.author.createMany({ data: seedData.authors });

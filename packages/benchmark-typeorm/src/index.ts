@@ -19,7 +19,3 @@ export async function getContext(): Promise<Pick<TypeOrmContext, "dataSource" | 
 export function getOperations(): AllOperations<TypeOrmContext> {
   return { bulkCreate, bulkLoad, simpleCreate, loadInLoop, findInLoop };
 }
-
-export async function cleanDatabase(dataSource: DataSource): Promise<void> {
-  await dataSource.query("TRUNCATE book_tag, book_review, book, author, tag RESTART IDENTITY CASCADE");
-}

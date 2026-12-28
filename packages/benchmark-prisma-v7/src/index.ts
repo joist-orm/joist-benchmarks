@@ -28,13 +28,3 @@ export async function getContext(): Promise<any> {
     },
   };
 }
-
-export async function cleanDatabase(): Promise<void> {
-  await prisma.$transaction([
-    prisma.bookTag.deleteMany(),
-    prisma.bookReview.deleteMany(),
-    prisma.book.deleteMany(),
-    prisma.author.deleteMany(),
-    prisma.tag.deleteMany(),
-  ]);
-}

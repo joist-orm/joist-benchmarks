@@ -41,6 +41,10 @@ We measure:
 
 (Currently we run each benchmark operation 10 times, and discard the two slowest, to reduce noise from outliers.)
 
+Before each sample, the runner truncates the five benchmark tables and resets their sequences.
+This prevents dead rows from slowing down later samples. For reads, the adapter then inserts the seed data.
+Timing and query counting exclude both steps.
+
 ### Latency Injection
 
 Since we're measuring latency, and the affect of fewer raw queries or statement pipelining (both features that Joist v2 leverages), the latency between the application (Node process) & database (postgres) is an important factor.

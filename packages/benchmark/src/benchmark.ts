@@ -201,7 +201,10 @@ async function runBenchmark(
             let queriesChars = 0;
             let statements: OrmResult["statements"] = [];
             for (const _ of Array(samples)) {
-              await o.beforeEach(runCtx);
+              // DELETE leaves dead rows and index entries that slow down later samples until PostgreSQL vacuums them.
+              // Reset every adapter's tables before seeding, counting queries, or starting the timer.
+              await sql`TRUNCATE book_tag, book_review, book, author, tag RESTART IDENTITY`;
+              await o.beforeEach?.(runCtx);
               await sql`SELECT pg_stat_statements_reset()`;
 
               // Run the operation and measure the time taken

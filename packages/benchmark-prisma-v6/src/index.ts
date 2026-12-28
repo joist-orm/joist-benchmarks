@@ -18,13 +18,3 @@ export function getOperations(): AllOperations<PrismaContext> {
 export async function getContext(): Promise<any> {
   return { prisma, shutdown: () => prisma.$disconnect() };
 }
-
-export async function cleanDatabase(): Promise<void> {
-  await prisma.$transaction([
-    prisma.bookTag.deleteMany(),
-    prisma.bookReview.deleteMany(),
-    prisma.book.deleteMany(),
-    prisma.author.deleteMany(),
-    prisma.tag.deleteMany(),
-  ]);
-}

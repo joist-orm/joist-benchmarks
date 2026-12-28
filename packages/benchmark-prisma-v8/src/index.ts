@@ -1,4 +1,3 @@
-import { all } from "@prisma/orm-postgres/orm-client";
 import postgres, { type PostgresClient } from "@prisma/orm-postgres/runtime";
 import { contractFromJson } from "@prisma/orm-postgres/static";
 import { type AllOperations, type Context, getDatabaseUrl, type Operation } from "seed-data";
@@ -28,15 +27,4 @@ export async function getContext(): Promise<Pick<PrismaContext, "db" | "shutdown
     verifyContractSignature: false,
   });
   return { db, shutdown: () => db.close() };
-}
-
-/** Delete every row from the benchmark tables, so that each sample starts empty. */
-export async function cleanDatabase(ctx: PrismaContext): Promise<void> {
-  const { BookTag, BookReview, Book, Author, Tag } = ctx.db.orm.public;
-  // Prisma 8 refuses a bulk delete without a condition. `where(all())` confirms that we want every row.
-  await BookTag.where(all()).deleteAndCount();
-  await BookReview.where(all()).deleteAndCount();
-  await Book.where(all()).deleteAndCount();
-  await Author.where(all()).deleteAndCount();
-  await Tag.where(all()).deleteAndCount();
 }

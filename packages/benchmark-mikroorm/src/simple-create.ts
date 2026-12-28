@@ -1,11 +1,7 @@
 import { Author } from "./entities.ts";
-import { cleanDatabase, MikroOperation } from "./index.ts";
+import type { MikroOperation } from "./index.ts";
 
 export const simpleCreate: MikroOperation = {
-  async beforeEach(ctx) {
-    await cleanDatabase(ctx.orm);
-  },
-
   async run(ctx) {
     const { orm, seedData } = ctx;
     const em = orm.em.fork();

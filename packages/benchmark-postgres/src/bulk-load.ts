@@ -1,9 +1,8 @@
 import { bulkCreate } from "./bulk-create.ts";
-import { cleanDatabase, PostgresOperation } from "./index.ts";
+import type { PostgresOperation } from "./index.ts";
 
 export const bulkLoad: PostgresOperation = {
   async beforeEach(ctx) {
-    await cleanDatabase(ctx);
     await bulkCreate.run(ctx);
   },
 

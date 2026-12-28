@@ -38,28 +38,53 @@
  */
 
 /**
+ * One distinct SQL statement. The ORM ran it `calls` times, and `chars` is the length of one call's SQL.
+ *
+ * `html` is the highlighted SQL, with its repeated rows and parameters folded (see `foldParams` in `details.ts`).
+ *
+ * @typedef {{ calls: number, chars: number, html: string }} Statement
+ */
+
+/**
+ * One ORM's code for an operation, with its SQL at each size, i.e. `sizes[100]`.
+ *
+ * `html` is the highlighted `run` method. `path` is the whole file,
+ * i.e. `packages/benchmark-joist-v2/src/bulk-load.ts`.
+ *
+ * @typedef {{ path: string, html: string, sizes: Record<string, Statement[]> }} OperationDetails
+ */
+
+/**
+ * The code and the SQL behind each cell, as stored in `details.json`. The keys are the ORM and then the operation,
+ * i.e. `details.joist_v2.bulkLoad`.
+ *
+ * @typedef {Record<string, Record<string, OperationDetails>>} Details
+ */
+
+/**
  * A cell that is ready to render.
  *
  * `partial` marks a sum that is missing at least one size. A partial cell has no `place` (see `buildRow`).
- * `tone` highlights the two best and two worst ORMs. Every other cell, including a partial one, has `none`.
- * `bar` compares the cell to the row's highest time or query count, i.e. 0.5 for half the highest time.
- * `label` is the text above the bar, i.e. `#1 12.3ms`, `#2 264 queries`, or `12.3ms partial` for a partial sum.
- * `detail` is the text below the bar. I.e. `#q=7 2kb` means 7 queries with 2kb of SQL. The `queries` row already
- * shows the query count in its `label`, so its `detail` is only the size, i.e. `2kb of SQL`.
+ * `tone` highlights the two fastest and two slowest ORMs. Every other cell, including a partial one, has `none`.
+ * `bar` compares the cell to the row's slowest time, i.e. 0.5 for half as long.
+ * `label` is the text above the bar, i.e. `#1 12.3ms`, or `12.3ms partial` for a partial sum.
+ * `detail` is the text below the bar. I.e. `#q=7 2kb` means 7 queries with 2kb of SQL.
+ * `detailTone` highlights the two ORMs with the fewest queries, and the two with the most. Only the total row uses it.
  *
  * @typedef {"first" | "second" | "secondLast" | "last" | "none"} Tone
- * @typedef {Cell & { partial: boolean, place: number | undefined, tone: Tone, bar: number, label: string, detail: string }} TableCell
+ * @typedef {Cell & {
+ *   partial: boolean, place: number | undefined, tone: Tone, bar: number, label: string, detail: string, detailTone: Tone
+ * }} TableCell
  */
 
 /**
  * To sort by a row, pass its `id` to `buildTable` as `sortBy`, i.e. `bulkLoad-100`, or `bulkLoad` for its subtotal.
- * `total` is the row of total times, and `queries` is the row of total query counts.
+ * `total` sums every operation at every size.
  *
  * @typedef {{ id: string, cells: Record<string, TableCell> }} TableRow
- * @typedef {TableRow & { label: string }} TotalRow
  * @typedef {TableRow & { size: number, description: string }} SizeRow
  * @typedef {{ operation: string, subtotal: TableRow, rows: SizeRow[] }} TableGroup
- * @typedef {{ orms: string[], totals: TotalRow[], groups: TableGroup[] }} Table
+ * @typedef {{ orms: string[], total: TableRow, groups: TableGroup[] }} Table
  */
 
 /**
@@ -86,14 +111,12 @@ export function buildTable(results, orms, sortBy = "total") {
       })),
     };
   });
-  const totals = [
-    { ...buildRow("total", results.rows, orms), label: "Total time" },
-    { ...buildRow("queries", results.rows, orms, "queries"), label: "Total queries" },
-  ];
+  // Only highlight the query counts here, because two highlighted lines in every row would be hard to scan.
+  const total = buildRow("total", results.rows, orms, true);
 
-  const sortRow = listRows({ totals, groups }).find((row) => row.id === sortBy);
+  const sortRow = listRows({ total, groups }).find((row) => row.id === sortBy);
   if (!sortRow) throw new Error(`Unknown sort row ${sortBy}`);
-  return { orms: sortOrms(sortRow, orms), totals, groups };
+  return { orms: sortOrms(sortRow, orms), total, groups };
 }
 
 /**
@@ -109,23 +132,33 @@ export function headlineOrms(results) {
 /**
  * Lists every row that can sort the table.
  *
- * @param {Pick<Table, "totals" | "groups">} table
+ * @param {Pick<Table, "total" | "groups">} table
  * @returns {TableRow[]}
  */
 export function listRows(table) {
-  return [...table.totals, ...table.groups.flatMap((group) => [group.subtotal, ...group.rows])];
+  return [table.total, ...table.groups.flatMap((group) => [group.subtotal, ...group.rows])];
 }
 
 /**
- * Sums each ORM's cells over `rows`, and ranks the ORMs by time or by query count. The lowest value is the best.
+ * Formats the length of some SQL, i.e. `380b` or `2kb`.
+ *
+ * @param {number} chars
+ * @returns {string}
+ */
+export function formatSize(chars) {
+  return chars < 1024 ? `${Math.round(chars)}b` : `${Math.round(chars / 1024)}kb`;
+}
+
+/**
+ * Sums each ORM's cells over `rows`, and ranks the ORMs by time. The lowest time is the best.
  *
  * @param {string} id
  * @param {ResultRow[]} rows
  * @param {string[]} orms
- * @param {"ms" | "queries"} [metric]
+ * @param {boolean} [highlightQueries] - Also ranks the query counts, to set each cell's `detailTone`.
  * @returns {TableRow}
  */
-function buildRow(id, rows, orms, metric = "ms") {
+function buildRow(id, rows, orms, highlightQueries = false) {
   const sums = orms.flatMap((orm) => {
     const found = rows.flatMap((row) => row.orms[orm] ?? []);
     if (found.length === 0) return [];
@@ -135,45 +168,28 @@ function buildRow(id, rows, orms, metric = "ms") {
     return [{ orm, ms, queries, chars, partial: found.length < rows.length }];
   });
 
-  // Leave partial sums out of the ranking. They cover less work, so their times and query counts are too low.
+  // Leave partial sums out of the ranking. They cover less work, so they would look faster than they are.
   // I.e. when an ORM fails `bulkLoad` at size 100, its sum for sizes 1 and 10 could beat the full sums.
   const ranked = sums.filter((cell) => !cell.partial);
   // Partial sums still get a bar, so include them here. Otherwise, a high partial sum could overflow its bar.
-  const highest = Math.max(...sums.map((cell) => cell[metric]));
+  const slowest = Math.max(...sums.map((cell) => cell.ms));
 
   /** @type {Record<string, TableCell>} */
   const cells = {};
   for (const { orm, ...cell } of sums) {
-    const better = ranked.filter((other) => other[metric] < cell[metric]).length;
-    const worse = ranked.filter((other) => other[metric] > cell[metric]).length;
-    // An ORM's place is one more than the number of ORMs with a lower value, so tied ORMs share a place.
-    // I.e. two ORMs with 264 queries are both #2, and the next ORM is #4.
-    const place = cell.partial ? undefined : better + 1;
+    const { place, tone } = rank(cell, ranked, "ms");
+    const time = `${cell.ms.toFixed(1)}ms`;
     cells[orm] = {
       ...cell,
       place,
-      tone: cell.partial ? "none" : toneFor(better, worse),
-      bar: cell[metric] / highest,
-      ...describeCell(cell, place, metric),
+      tone,
+      bar: cell.ms / slowest,
+      label: place ? `#${place} ${time}` : `${time} partial`,
+      detail: `#q=${cell.queries} ${formatSize(cell.chars)}`,
+      detailTone: highlightQueries ? rank(cell, ranked, "queries").tone : "none",
     };
   }
   return { id, cells };
-}
-
-/**
- * Writes a cell's text, with the ranked value in `label` and the other values in `detail`.
- *
- * @param {Cell} cell
- * @param {number | undefined} place - Undefined for a partial sum.
- * @param {"ms" | "queries"} metric
- */
-function describeCell(cell, place, metric) {
-  const size = formatSize(cell.chars);
-  const [value, detail] =
-    metric === "ms"
-      ? [`${cell.ms.toFixed(1)}ms`, `#q=${cell.queries} ${size}`]
-      : [`${cell.queries} queries`, `${size} of SQL`];
-  return { label: place ? `#${place} ${value}` : `${value} partial`, detail };
 }
 
 /**
@@ -192,8 +208,23 @@ function sortOrms(row, orms) {
 }
 
 /**
- * Highlights the two best and the two worst places in a row. ORMs that tie get the same highlight.
+ * Ranks a cell for one metric. The two lowest values are the best, and the two highest are the worst.
  *
+ * @param {Cell & { partial: boolean }} cell
+ * @param {Cell[]} ranked - The row's cells, without any partial sums.
+ * @param {"ms" | "queries"} metric
+ * @returns {{ place: number | undefined, tone: Tone }}
+ */
+function rank(cell, ranked, metric) {
+  if (cell.partial) return { place: undefined, tone: "none" };
+  const better = ranked.filter((other) => other[metric] < cell[metric]).length;
+  const worse = ranked.filter((other) => other[metric] > cell[metric]).length;
+  // Tied ORMs share a place, i.e. two ORMs at 11.06ms are both #2, and the next ORM is #4.
+  // An ORM at 11.13ms also shows `11.1ms`, but it doesn't tie with them.
+  return { place: better + 1, tone: toneFor(better, worse) };
+}
+
+/**
  * @param {number} better - How many ORMs beat this one.
  * @param {number} worse - How many ORMs this one beats.
  * @returns {Tone}
@@ -210,13 +241,4 @@ function toneFor(better, worse) {
 /** @param {number[]} values */
 function sum(values) {
   return values.reduce((a, b) => a + b, 0);
-}
-
-/**
- * Formats the total length of a cell's SQL, i.e. `380b` or `2kb`.
- *
- * @param {number} chars
- */
-function formatSize(chars) {
-  return chars < 1024 ? `${Math.round(chars)}b` : `${Math.round(chars / 1024)}kb`;
 }

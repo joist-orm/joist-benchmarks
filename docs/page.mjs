@@ -1,6 +1,6 @@
-import { buildTable, headlineOrms, listRows } from "./table.mjs";
+import { buildTable, formatSize, headlineOrms, listRows } from "./table.mjs";
 
-/** @import { OrmInfo, Results, Table, TableCell, TableRow } from "./table.mjs" */
+/** @import { Details, OperationDetails, Results, SizeRow, Statement, Table, TableCell, TableRow } from "./table.mjs" */
 
 /**
  * The visitor's choices. `orms` lists the visible columns, `sort` is a row id from `buildTable`, and `collapsed`
@@ -100,7 +100,7 @@ function drawHead(results, table) {
 }
 
 /**
- * Draws the totals, and then one `tbody` per operation, with its subtotal above its sizes.
+ * Draws the total, and then one `tbody` per operation, with its subtotal above its sizes.
  *
  * @param {Table} table
  * @param {View} view
@@ -126,17 +126,16 @@ function drawBodies(table, view, update) {
     summary.className = "summary";
     const sizes = rows.map((row) => {
       // Leave the operation blank, so that the sizes look like children of the subtotal row and not like its siblings.
-      return drawRow(table.orms, row, "", String(row.size), row.description, view.sort, onSort);
+      return drawRow(table.orms, row, "", String(row.size), row.description, view.sort, onSort, (orm) => {
+        showDetails(orm, operation, row);
+      });
     });
     return el("tbody", {}, summary, ...(open ? sizes : []));
   });
 
-  const totals = table.totals.map((total) => {
-    const row = drawRow(table.orms, total, total.label, "all", "All operations", view.sort, onSort);
-    row.className = "summary";
-    return row;
-  });
-  return [el("tbody", {}, ...totals), ...groups];
+  const total = drawRow(table.orms, table.total, "Total", "all", "All operations", view.sort, onSort);
+  total.className = "summary";
+  return [el("tbody", {}, total), ...groups];
 }
 
 /**
@@ -149,8 +148,10 @@ function drawBodies(table, view, update) {
  * @param {string} description
  * @param {string} sort - The id of the row that currently sorts the columns.
  * @param {(id: string) => void} onSort
+ * @param {(orm: string) => void} [onDetails] - Opens an ORM's code and SQL. Undefined for the total and subtotals,
+ *   because they sum several sizes and `details.json` stores the SQL of each size separately.
  */
-function drawRow(orms, row, operation, size, description, sort, onSort) {
+function drawRow(orms, row, operation, size, description, sort, onSort, onDetails) {
   const sorted = sort === row.id;
   const button = el("button", { type: "button", id: `sort-${row.id}` }, sorted ? `${size} ▶` : size);
   // The visible label is only a size, i.e. 100, so give screen readers the full row id.
@@ -165,25 +166,110 @@ function drawRow(orms, row, operation, size, description, sort, onSort) {
     el("td", {}, operation),
     sizeCell,
     el("td", { className: "description" }, description),
-    ...orms.map((orm) => drawCell(row.cells[orm])),
+    ...orms.map((orm) => drawCell(row.cells[orm], `${orm} ${row.id}`, onDetails && (() => onDetails(orm)))),
   );
 }
 
-/** @param {TableCell | undefined} cell - Undefined when the ORM has no result at any size in the row. */
-function drawCell(cell) {
+/**
+ * @param {TableCell | undefined} cell - Undefined when the ORM has no result at any size in the row.
+ * @param {string} name - The ORM and the row id, i.e. `joist_v2 bulkLoad-100`.
+ * @param {() => void} [onDetails] - Undefined for the total and subtotals.
+ */
+function drawCell(cell, name, onDetails) {
   if (cell === undefined) return el("td", { className: "cell" }, "N/A");
 
   const fill = el("div", {});
   fill.style.width = `${cell.bar * 100}%`;
+  const detail = el("div", {}, el("span", { className: cell.detailTone }, cell.detail));
+  if (onDetails) {
+    const more = el("button", { type: "button", className: "more" }, "…");
+    more.setAttribute("aria-label", `Show the code and SQL for ${name}`);
+    more.onclick = onDetails;
+    detail.append(" ", more);
+  }
   const td = el(
     "td",
     { className: "cell" },
     el("div", { className: cell.tone }, cell.label),
     el("div", { className: "bar" }, fill),
-    el("div", {}, cell.detail),
+    detail,
   );
   if (cell.partial) td.title = "This ORM failed at least one size, so it isn't ranked.";
   return td;
+}
+
+/** @type {Promise<Details> | undefined} */
+let detailsRequest;
+
+/** Loads `details.json`, and reuses it for later dialogs. */
+function loadDetails() {
+  // This file is much larger than `results.json`, so only load it when a visitor opens a dialog.
+  detailsRequest ??= fetchDetails().catch((error) => {
+    // `??=` would keep reusing the failed request, so clear it to let the next dialog try again.
+    detailsRequest = undefined;
+    throw error;
+  });
+  return detailsRequest;
+}
+
+/** @returns {Promise<Details>} */
+async function fetchDetails() {
+  const response = await fetch("./details.json");
+  if (!response.ok) throw new Error(`details.json returned ${response.status}`);
+  return response.json();
+}
+
+/**
+ * Opens a dialog with an ORM's code and SQL for one operation, at the size in `row`.
+ *
+ * @param {string} orm
+ * @param {string} operation
+ * @param {SizeRow} row
+ */
+async function showDetails(orm, operation, row) {
+  const dialog = /** @type {HTMLDialogElement} */ (byId("details"));
+  const cell = row.cells[orm];
+  const close = el("button", { type: "button" }, "Close");
+  close.onclick = () => dialog.close();
+  const body = el("div", {}, el("p", {}, "Loading…"));
+  dialog.replaceChildren(
+    el("header", {}, el("h2", { id: "details-title" }, `${orm} ${operation}, size ${row.size}`), close),
+    el("p", { className: "hint" }, row.description),
+    el("p", {}, el("span", { className: cell.tone }, cell.label), ` ${cell.detail}`),
+    body,
+  );
+  dialog.showModal();
+  dialog.scrollTop = 0;
+
+  try {
+    const details = (await loadDetails())[orm]?.[operation];
+    const statements = details?.sizes[row.size];
+    if (!statements) throw new Error(`details.json has no ${orm} ${row.id}`);
+    body.replaceChildren(...drawDetails(details, statements));
+  } catch (error) {
+    body.replaceChildren(el("p", { role: "alert" }, `Could not show the code and SQL: ${error}`));
+  }
+}
+
+/**
+ * Draws the dialog's code and SQL sections, with the call count and length above each statement.
+ *
+ * @param {OperationDetails} details
+ * @param {Statement[]} statements
+ */
+function drawDetails(details, statements) {
+  const href = `https://github.com/joist-orm/joist-benchmarks/blob/main/${details.path}`;
+  return [
+    el("h3", {}, "Code ", el("a", { href }, "View the full file")),
+    // `benchmark --save` used highlight.js to escape the code and the SQL, so their HTML is safe to insert.
+    // I.e. the browser shows `Map<number, any[]>` as text, and doesn't read `<number` as a tag.
+    el("pre", {}, el("code", { innerHTML: details.html })),
+    el("h3", {}, "SQL"),
+    ...statements.map((statement) => {
+      const size = `${statement.calls}× ${formatSize(statement.chars)}`;
+      return el("figure", {}, el("figcaption", {}, size), el("pre", {}, el("code", { innerHTML: statement.html })));
+    }),
+  ];
 }
 
 /**

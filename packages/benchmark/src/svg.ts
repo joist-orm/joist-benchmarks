@@ -21,12 +21,11 @@ const colors: Record<Tone, string> = {
 /** Render the headline ORMs as an SVG. GitHub strips scripts and styles from a README's HTML, but shows images. */
 export function renderSvg(results: Results): string {
   const table = buildTable(results, headlineOrms(results));
-  // Show the totals first, because readers may not scroll past every operation.
-  const totals = table.totals.map((total) => ({ operation: total.label, size: "", cells: total.cells }));
   const sizes = table.groups.flatMap((group) => {
     return group.rows.map((row) => ({ operation: group.operation, size: String(row.size), cells: row.cells }));
   });
-  const rows = [...totals, ...sizes];
+  // Show the total first, because readers may not scroll past every operation.
+  const rows = [{ operation: "Total", size: "", cells: table.total.cells }, ...sizes];
 
   const ormsLeft = operationWidth + sizeWidth;
   const width = ormsLeft + table.orms.length * ormWidth;
@@ -36,8 +35,8 @@ export function renderSvg(results: Results): string {
     `<title>ORM benchmark results from ${results.date}</title>`,
     `<style>text { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: ${colors.none}; }</style>`,
     `<rect width="${width}" height="${height}" fill="#1a1b26"/>`,
-    // Give the totals a lighter background, so that they stand apart from the operations.
-    `<rect y="${headHeight}" width="${width}" height="${totals.length * rowHeight}" fill="#24283b"/>`,
+    // Give the total a lighter background, so that it stands apart from the operations.
+    `<rect y="${headHeight}" width="${width}" height="${rowHeight}" fill="#24283b"/>`,
     text(12, 19, "Operation", `fill:#f7768e`),
     text(ormsLeft - 12, 19, "Size", `fill:#f7768e;text-anchor:end`),
   ];
@@ -69,14 +68,19 @@ export function renderSvg(results: Results): string {
 function renderCell(cell: TableCell | undefined, center: number, top: number): string[] {
   if (cell === undefined) return [text(center, top + 17, "N/A", "text-anchor:middle")];
 
-  const weight = cell.tone === "first" || cell.tone === "last" ? "bold" : "normal";
   const left = center - barWidth / 2;
   return [
-    text(center, top + 15, cell.label, `fill:${colors[cell.tone]};font-weight:${weight};text-anchor:middle`),
+    text(center, top + 15, cell.label, toneStyle(cell.tone)),
     `<rect x="${left}" y="${top + 20}" width="${barWidth}" height="11" fill="#414868"/>`,
     `<rect x="${left}" y="${top + 20}" width="${(cell.bar * barWidth).toFixed(1)}" height="11" fill="#a9b1d6"/>`,
-    text(center, top + 44, cell.detail, "text-anchor:middle"),
+    text(center, top + 44, cell.detail, toneStyle(cell.detailTone)),
   ];
+}
+
+/** Style a line of a cell's text. The first and last places also get bold text. */
+function toneStyle(tone: Tone): string {
+  const weight = tone === "first" || tone === "last" ? "bold" : "normal";
+  return `fill:${colors[tone]};font-weight:${weight};text-anchor:middle`;
 }
 
 function text(x: number, y: number, value: string, style = ""): string {

@@ -5,12 +5,13 @@ export const simpleCreate: PostgrejsOperation = {
     await cleanDatabase(ctx);
   },
 
-  async run({ pool, seedData }) {
+  async run(ctx) {
+    const { pool, seedData } = ctx;
     const conn = await pool.acquire();
     try {
-      await conn.query("BEGIN");
-      // Only insert authors (1, 10, or 100)
-      const authorValues: any[] = [];
+      // Keep BEGIN and COMMIT unprepared so pg_stat_statements counts both.
+      await conn.query("BEGIN", { prepare: false });
+      const authorValues: (number | string)[] = [];
       const authorPlaceholders: string[] = [];
       seedData.authors.forEach((author, i) => {
         const offset = i * 4;
@@ -21,9 +22,9 @@ export const simpleCreate: PostgrejsOperation = {
         `INSERT INTO author (id, first_name, last_name, email) VALUES ${authorPlaceholders.join(", ")}`,
         { params: authorValues },
       );
-      await conn.query("COMMIT");
+      await conn.query("COMMIT", { prepare: false });
     } catch (e) {
-      await pool.query("ROLLBACK");
+      await conn.query("ROLLBACK");
       throw e;
     } finally {
       await pool.release(conn);

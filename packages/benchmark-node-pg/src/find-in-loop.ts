@@ -8,27 +8,33 @@ export const findInLoop: NodePgOperation = {
   },
 
   async run(ctx) {
-    const { pool } = ctx;
-    // Load all authors
-    const authors = await pool.query("SELECT id, first_name FROM author ORDER BY id");
+    // pool.query checks out a client per query. Share one client so the driver can pipeline the lookups.
+    const client = await ctx.pool.connect();
+    try {
+      const authors = await client.query("SELECT id, first_name FROM author ORDER BY id");
 
-    // Perform N async operations where N is the number of authors
-    let checksum = 0;
-    await Promise.all(
-      authors.rows.map(async (author, i) => {
-        const rating = i + 1;
-        // Find reviews for books by this author with the specific rating
-        const reviews = await pool.query({
-          name: "find-reviews-by-author-rating",
-          text: `SELECT br.rating FROM book_review br
+      let checksum = 0;
+      await Promise.all(
+        authors.rows.map(async (author, i) => {
+          // Match the author's position in ID order to the review rating (see expectedChecksum).
+          const rating = i + 1;
+          const reviews = await client.query({
+            name: "find-reviews-by-author-rating",
+            text: `SELECT br.rating FROM book_review br
                  JOIN book b ON b.id = br.book_id
                  WHERE br.rating = $1 AND b.author_id = $2`,
-          values: [rating, author.id],
-        });
-        checksum += author.first_name.length;
-        for (const review of reviews.rows) checksum += review.rating;
-      }),
-    );
-    return checksum;
+            values: [rating, author.id],
+          });
+          checksum += author.first_name.length;
+          for (const review of reviews.rows) checksum += review.rating;
+        }),
+      );
+      client.release();
+      return checksum;
+    } catch (error) {
+      // Promise.all can reject while other queries are still in flight. Discard the busy client.
+      client.release(true);
+      throw error;
+    }
   },
 };

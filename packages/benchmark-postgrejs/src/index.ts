@@ -22,6 +22,7 @@ export async function getContext(): Promise<Pick<PostgrejsContext, "pool" | "shu
     database: "benchmark",
     applicationName: "postgrejs",
     objectRows: true,
+    pipeline: true,
     min: 1,
     max: 10,
     // This causes extra statements to be issued

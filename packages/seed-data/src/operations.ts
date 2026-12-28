@@ -28,8 +28,35 @@ export type Context = {
  */
 export type Operation<C extends Context> = {
   beforeEach(ctx: C): Promise<void>;
-  run(ctx: C): Promise<void>;
+  /** Reads return a checksum of the application data. Writes return nothing. */
+  run(ctx: C): Promise<number | void>;
 };
+
+/** Return the expected checksum for a read or `undefined` for a write. */
+export function expectedChecksum(op: keyof AllOperations<Context>, data: SeedData): number | undefined {
+  if (op === "bulkCreate" || op === "simpleCreate") return undefined;
+
+  let checksum = 0;
+  for (const author of data.authors) checksum += author.firstName.length;
+  if (op === "findInLoop") {
+    // The generator assigns consecutive author IDs starting at 1, so each ID equals the author's position in ID order.
+    // I.e. for a book by author 3, only reviews with rating 3 count.
+    const authorByBook = new Map(data.books.map((book) => [book.id, book.authorId]));
+    for (const review of data.reviews) {
+      if (authorByBook.get(review.bookId) === review.rating) checksum += review.rating;
+    }
+    return checksum;
+  }
+
+  for (const book of data.books) checksum += book.title.length;
+  if (op === "bulkLoad") {
+    for (const review of data.reviews) checksum += review.rating;
+    // A shared tag contributes once for each book that uses it.
+    const tags = new Map(data.tags.map((tag) => [tag.id, tag.name]));
+    for (const link of data.bookTags) checksum += tags.get(link.tagId)!.length;
+  }
+  return checksum;
+}
 
 /**
  * A map of all operations that each ORM should implement.

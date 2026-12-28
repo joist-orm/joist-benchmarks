@@ -9,19 +9,26 @@ export const loadInLoop: TypeOrmOperation = {
     await bulkCreate.run(ctx);
   },
 
-  async run({ dataSource }) {
+  async run(ctx) {
+    const { dataSource } = ctx;
     const authorRepository = dataSource.getRepository(Author);
     const authors = await authorRepository.find({
+      select: { id: true, firstName: true },
       order: { id: "ASC" },
     });
 
+    let checksum = 0;
     await Promise.all(
       authors.map(async (author) => {
-        await authorRepository.findOne({
+        const result = await authorRepository.findOneOrFail({
+          select: { id: true, books: { title: true } },
           where: { id: author.id },
           relations: { books: true },
         });
-      })
+        checksum += author.firstName.length;
+        for (const book of result.books) checksum += book.title.length;
+      }),
     );
+    return checksum;
   },
 };

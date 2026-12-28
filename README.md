@@ -26,7 +26,15 @@ The current focus is not on load (many concurrent requests), but just single-req
 - Loading a tree of data with various sizes, i.e. for creating a JSON response (bulkLoad)
 - etc.
 
-Where we look for:
+Each adapter computes a numeric checksum during the timed read so every adapter uses the same application data.
+Adapters can select just the columns they need. The runner checks the result against the seed data after timing each sample.
+
+- `loadInLoop` sums the lengths of authors' first names and their books' titles.
+- `bulkLoad` also adds each review's rating and the length of each tag name for each book that uses it.
+- `findInLoop` adds each author's first-name length and the ratings of matching reviews of that author's books.
+  The adapter sorts authors by ID and searches for rating 1 for the first author, rating 2 for the second, and so on.
+
+We measure:
 
 - How long the operation takes (latency)
 - How many queries the ORM used to perform the operation

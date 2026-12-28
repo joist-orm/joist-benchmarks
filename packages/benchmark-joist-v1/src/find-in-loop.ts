@@ -8,16 +8,21 @@ export const findInLoop: JoistOperation = {
     await bulkCreate.run(ctx);
   },
 
-  async run({ driver, size }) {
+  async run(ctx) {
+    const { driver } = ctx;
     const em = new EntityManager({}, { driver });
-    const authors = await em.find(Author, {});
+    const authors = await em.find(Author, {}, { orderBy: { id: "ASC" } });
     // Perform N async operations where N is the number of authors
+    let checksum = 0;
     await Promise.all(
       authors.map(async (author, i) => {
         const rating = i + 1;
         // Find reviews for this author with a specific rating
-        await em.find(BookReview, { rating, book: { author } });
+        const reviews = await em.find(BookReview, { rating, book: { author } });
+        checksum += author.firstName.length;
+        for (const review of reviews) checksum += review.rating;
       }),
     );
+    return checksum;
   },
 };

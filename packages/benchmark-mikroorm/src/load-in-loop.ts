@@ -8,15 +8,20 @@ export const loadInLoop: MikroOperation = {
     await bulkCreate.run(ctx);
   },
 
-  async run({ orm }) {
+  async run(ctx) {
+    const { orm } = ctx;
     const em = orm.em.fork();
     const authorRepository = em.getRepository(Author);
-    const authors = await authorRepository.find({}, { orderBy: { id: "ASC" } });
-    
+    const authors = await authorRepository.find({}, { fields: ["id", "firstName"], orderBy: { id: "ASC" } });
+
+    let checksum = 0;
     await Promise.all(
       authors.map(async (author) => {
-        await em.populate(author, ["books"]);
-      })
+        const loaded = await em.populate(author, ["books"], { fields: ["books.title"] });
+        checksum += author.firstName.length;
+        for (const book of loaded.books) checksum += book.title.length;
+      }),
     );
+    return checksum;
   },
 };

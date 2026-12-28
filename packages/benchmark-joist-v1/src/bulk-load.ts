@@ -8,8 +8,20 @@ export const bulkLoad: JoistOperation = {
     await bulkCreate.run(ctx);
   },
 
-  async run({ driver }) {
+  async run(ctx) {
+    const { driver } = ctx;
     const em = new EntityManager({}, { driver });
-    await em.find(Author, {}, { populate: { books: ["reviews", "tags"] } });
+    const authors = await em.find(Author, {}, { populate: { books: ["reviews", "tags"] } });
+
+    let checksum = 0;
+    for (const author of authors) {
+      checksum += author.firstName.length;
+      for (const book of author.books.get) {
+        checksum += book.title.length;
+        for (const review of book.reviews.get) checksum += review.rating;
+        for (const tag of book.tags.get) checksum += tag.name.length;
+      }
+    }
+    return checksum;
   },
 };

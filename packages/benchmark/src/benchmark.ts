@@ -22,7 +22,7 @@ import colors from "colors";
 import fs from "fs/promises";
 import { findPackageJSON } from "node:module";
 import postgres from "postgres";
-import { type AllOperations, type Context, getDatabaseUrl, getData, operations } from "seed-data";
+import { type AllOperations, type Context, expectedChecksum, getDatabaseUrl, getData, operations } from "seed-data";
 import { buildTable, type Details, type Results, type TableCell, type Tone } from "../../../docs/table.mjs";
 import { buildDetails, readCode } from "./details.ts";
 import { renderSvg } from "./svg.ts";
@@ -176,6 +176,9 @@ const contexts: Map<string, Context> = new Map();
 // How many times to run each operation; we'll take the average
 const samples = 10;
 
+// A wrong result invalidates the comparison, so the runner must stop before publishing it.
+class ChecksumError extends Error {}
+
 async function runBenchmark(
   ormKeys: string[],
   ops: string[],
@@ -187,6 +190,8 @@ async function runBenchmark(
     const sizes = _sizes || (operations as any)[op].sizes;
     for (const size of sizes) {
       const row: Record<string, OrmResult> = {};
+      const seedData = getData(size);
+      const expected = expectedChecksum(op as keyof typeof operations, seedData);
       for (const [name, config] of Object.entries(orms)) {
         if (!ormKeys.includes(name)) continue;
         try {
@@ -195,7 +200,6 @@ async function runBenchmark(
           const o = config.getOperations()[op as keyof typeof operations];
           if (o) {
             console.log(`Running ${op} x ${name} x ${size}`);
-            const seedData = getData(size);
             const runCtx = { ...ctx, size, seedData };
             // Loop to get some samples
             const durations: number[] = [];
@@ -208,8 +212,11 @@ async function runBenchmark(
 
               // Run the operation and measure the time taken
               const startTime = performance.now();
-              await o.run(runCtx);
+              const checksum = await o.run(runCtx);
               const endTime = performance.now();
+              if (checksum !== expected) {
+                throw new ChecksumError(`${name} ${op} x ${size}: expected checksum ${expected}, got ${checksum}`);
+              }
 
               // Get the ORM's queries, and sort them by first use. The dialogs on the GitHub Pages site keep this
               // order, so a visitor can follow the operation step by step, i.e. from `BEGIN` to `COMMIT`.
@@ -244,6 +251,7 @@ async function runBenchmark(
             };
           }
         } catch (error) {
+          if (error instanceof ChecksumError) throw error;
           console.error(`Error running benchmark for ${name} (${op}, size ${size}):`, error);
           console.log(`Skipping ${name} for this operation...`);
         }
@@ -411,9 +419,6 @@ async function runAllBenchmarks(): Promise<void> {
   };
   displayResults(summary);
   if (code) await saveResults(summary, buildDetails(code, results));
-  for (const [, ctx] of contexts.entries()) {
-    if (ctx.shutdown) await ctx.shutdown();
-  }
 }
 
 /** Given the durations (based on the number of samples), return the average in milliseconds. */
@@ -424,5 +429,10 @@ function averageMilliseconds(durations: number[]): number {
 const sum = (a: number, b: number) => a + b;
 
 runAllBenchmarks()
-  .catch(console.error)
-  .finally(() => sql.end());
+  .finally(async () => {
+    await Promise.all([sql.end(), ...Array.from(contexts.values(), (ctx) => ctx.shutdown?.())]);
+  })
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });

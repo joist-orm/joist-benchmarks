@@ -7,21 +7,19 @@ export const loadInLoop: PostgrejsOperation = {
     await bulkCreate.run(ctx);
   },
 
-  async run({ pool }) {
-    const authors = await pool.query("SELECT * FROM author");
+  async run(ctx) {
+    const { pool } = ctx;
+    const authors = await pool.query("SELECT id, first_name FROM author");
 
+    let checksum = 0;
     await Promise.all(
       authors.rows!.map(async (author: any) => {
-        // Load author with their books using parameterized query
-        const result = await pool.query(
-          `SELECT a.*, b.id as book_id, b.title, b.published, b.pages
-           FROM author a
-           LEFT JOIN book b ON b.author_id = a.id
-           WHERE a.id = $1`,
-          { params: [author.id] },
-        );
-        return result.rows;
+        // Load the author's books using a parameterized query
+        const result = await pool.query(`SELECT title FROM book WHERE author_id = $1`, { params: [author.id] });
+        checksum += author.first_name.length;
+        for (const book of result.rows!) checksum += book.title.length;
       }),
     );
+    return checksum;
   },
 };

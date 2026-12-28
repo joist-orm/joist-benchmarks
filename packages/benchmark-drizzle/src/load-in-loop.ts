@@ -9,18 +9,21 @@ export const loadInLoop: DrizzleOperation = {
     await bulkCreate.run(ctx);
   },
 
-  async run({ db }) {
-    const authors = await db.query.authors.findMany();
-    
+  async run(ctx) {
+    const { db } = ctx;
+    const authors = await db.query.authors.findMany({ columns: { id: true, firstName: true } });
+
+    let checksum = 0;
     await Promise.all(
       authors.map(async (author) => {
-        await db.query.authors.findFirst({
-          where: eq(schema.authors.id, author.id),
-          with: {
-            books: true,
-          },
+        const books = await db.query.books.findMany({
+          columns: { title: true },
+          where: eq(schema.books.authorId, author.id),
         });
-      })
+        checksum += author.firstName.length;
+        for (const book of books) checksum += book.title.length;
+      }),
     );
+    return checksum;
   },
 };

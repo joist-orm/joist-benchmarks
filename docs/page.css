@@ -105,7 +105,7 @@ tr > :first-child {
   background: var(--bg);
 }
 
-.summary > :first-child {
+.heading > :first-child {
   background: var(--raised);
 }
 
@@ -123,7 +123,7 @@ thead small {
   display: block;
 }
 
-.summary {
+.heading {
   background: var(--raised);
 }
 
@@ -262,4 +262,17 @@ code {
 .hljs-attr,
 .hljs-property {
   color: #7dcfff;
+}
+
+/* A box around every size is distracting, so only underline a size when the visitor points at it. */
+.sort {
+  min-width: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.sort:hover {
+  text-decoration: underline;
 }

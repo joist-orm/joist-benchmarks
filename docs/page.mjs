@@ -100,7 +100,7 @@ function drawHead(results, table) {
 }
 
 /**
- * Draws the total, and then one `tbody` per operation, with its subtotal above its sizes.
+ * Draws the total, and then one `tbody` per operation, with a heading row above its sizes.
  *
  * @param {Table} table
  * @param {View} view
@@ -113,7 +113,7 @@ function drawBodies(table, view, update) {
   }
 
   const groups = table.groups.map((group) => {
-    const { operation, subtotal, rows } = group;
+    const { operation, rows } = group;
     const open = !view.collapsed.includes(operation);
     const toggle = el("button", { type: "button", id: `toggle-${operation}` }, `${open ? "▾" : "▸"} ${operation}`);
     toggle.setAttribute("aria-expanded", String(open));
@@ -122,19 +122,21 @@ function drawBodies(table, view, update) {
       update({ collapsed: open ? [...others, operation] : others });
     };
 
-    const summary = drawRow(table.orms, subtotal, toggle, "all", "All sizes", view.sort, onSort);
-    summary.className = "summary";
+    // Span the size, the description, and every ORM with one empty cell. Only the first cell stays in view while the
+    // visitor scrolls sideways, so the toggle needs its own cell.
+    const empty = el("td", { colSpan: 2 + table.orms.length });
+    const heading = el("tr", { className: "heading" }, el("td", {}, toggle), empty);
     const sizes = rows.map((row) => {
-      // Leave the operation blank, so that the sizes look like children of the subtotal row and not like its siblings.
+      // Leave the operation blank, so that the sizes look like children of the heading row and not like its siblings.
       return drawRow(table.orms, row, "", String(row.size), row.description, view.sort, onSort, (orm) => {
         showDetails(orm, operation, row);
       });
     });
-    return el("tbody", {}, summary, ...(open ? sizes : []));
+    return el("tbody", {}, heading, ...(open ? sizes : []));
   });
 
   const total = drawRow(table.orms, table.total, "Total", "all", "All operations", view.sort, onSort);
-  total.className = "summary";
+  total.className = "heading";
   return [el("tbody", {}, total), ...groups];
 }
 
@@ -148,12 +150,12 @@ function drawBodies(table, view, update) {
  * @param {string} description
  * @param {string} sort - The id of the row that currently sorts the columns.
  * @param {(id: string) => void} onSort
- * @param {(orm: string) => void} [onDetails] - Opens an ORM's code and SQL. Undefined for the total and subtotals,
- *   because they sum several sizes and `details.json` stores the SQL of each size separately.
+ * @param {(orm: string) => void} [onDetails] - Opens an ORM's code and SQL. Undefined for the total,
+ *   because it sums every operation and `details.json` stores the SQL of each size separately.
  */
 function drawRow(orms, row, operation, size, description, sort, onSort, onDetails) {
   const sorted = sort === row.id;
-  const button = el("button", { type: "button", id: `sort-${row.id}` }, sorted ? `${size} ▶` : size);
+  const button = el("button", { type: "button", className: "sort", id: `sort-${row.id}` }, sorted ? `${size} ▶` : size);
   // The visible label is only a size, i.e. 100, so give screen readers the full row id.
   button.setAttribute("aria-label", `Sort ORMs by ${row.id}`);
   button.onclick = () => onSort(row.id);
@@ -171,9 +173,9 @@ function drawRow(orms, row, operation, size, description, sort, onSort, onDetail
 }
 
 /**
- * @param {TableCell | undefined} cell - Undefined when the ORM has no result at any size in the row.
+ * @param {TableCell | undefined} cell - Undefined when the ORM has no result in the row.
  * @param {string} name - The ORM and the row id, i.e. `joist_v2 bulkLoad-100`.
- * @param {() => void} [onDetails] - Undefined for the total and subtotals.
+ * @param {() => void} [onDetails] - Undefined for the total.
  */
 function drawCell(cell, name, onDetails) {
   if (cell === undefined) return el("td", { className: "cell" }, "N/A");
@@ -194,7 +196,7 @@ function drawCell(cell, name, onDetails) {
     el("div", { className: "bar" }, fill),
     detail,
   );
-  if (cell.partial) td.title = "This ORM failed at least one size, so it isn't ranked.";
+  if (cell.partial) td.title = "This ORM failed at least one size, so its total isn't ranked.";
   return td;
 }
 

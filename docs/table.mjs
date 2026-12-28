@@ -79,12 +79,12 @@
  */
 
 /**
- * To sort by a row, pass its `id` to `buildTable` as `sortBy`, i.e. `bulkLoad-100`, or `bulkLoad` for its subtotal.
+ * To sort by a row, pass its `id` to `buildTable` as `sortBy`, i.e. `bulkLoad-100`.
  * `total` sums every operation at every size.
  *
  * @typedef {{ id: string, cells: Record<string, TableCell> }} TableRow
  * @typedef {TableRow & { size: number, description: string }} SizeRow
- * @typedef {{ operation: string, subtotal: TableRow, rows: SizeRow[] }} TableGroup
+ * @typedef {{ operation: string, rows: SizeRow[] }} TableGroup
  * @typedef {{ orms: string[], total: TableRow, groups: TableGroup[] }} Table
  */
 
@@ -104,7 +104,6 @@ export function buildTable(results, orms, sortBy = "total") {
     const sizes = results.rows.filter((row) => row.operation === operation);
     return {
       operation,
-      subtotal: buildRow(operation, sizes, orms),
       rows: sizes.map((row) => ({
         ...buildRow(`${operation}-${row.size}`, [row], orms),
         size: row.size,
@@ -137,7 +136,7 @@ export function headlineOrms(results) {
  * @returns {TableRow[]}
  */
 export function listRows(table) {
-  return [table.total, ...table.groups.flatMap((group) => [group.subtotal, ...group.rows])];
+  return [table.total, ...table.groups.flatMap((group) => group.rows)];
 }
 
 /**
@@ -170,7 +169,7 @@ function buildRow(id, rows, orms, highlightQueries = false) {
   });
 
   // Leave partial sums out of the ranking. They cover less work, so they would look faster than they are.
-  // I.e. when an ORM fails `bulkLoad` at size 100, its sum for sizes 1 and 10 could beat the full sums.
+  // I.e. when an ORM fails `bulkLoad` at size 100, the rest of its total could beat the full totals.
   const ranked = sums.filter((cell) => !cell.partial);
   // Partial sums still get a bar, so include them here. Otherwise, a high partial sum could overflow its bar.
   const slowest = Math.max(...sums.map((cell) => cell.ms));

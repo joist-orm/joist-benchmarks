@@ -168,3 +168,98 @@ thead small {
   color: var(--last);
   font-weight: bold;
 }
+
+.more {
+  padding: 0 0.375rem;
+}
+
+dialog {
+  width: min(64rem, 100vw - 2rem);
+  max-height: calc(100vh - 2rem);
+  padding: 0 1rem 1rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+h3 {
+  margin: 1rem 0 0.5rem;
+  color: var(--heading);
+  font-size: inherit;
+}
+
+h3 a {
+  margin-left: 0.5rem;
+  font-weight: normal;
+}
+
+/* Keep the title and the close button visible while the visitor scrolls through a long list of SQL. */
+dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  padding: 1rem 0 0.5rem;
+  background: var(--bg);
+}
+
+figure {
+  margin: 0 0 0.75rem;
+}
+
+figcaption {
+  color: var(--muted);
+}
+
+pre {
+  margin: 0.25rem 0 0;
+  padding: 0.5rem 0.75rem;
+  background: var(--raised);
+  font: inherit;
+  /* ORMs write each statement as one long line, so wrap it. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+code {
+  font: inherit;
+}
+
+.hljs-keyword,
+.hljs-literal {
+  color: #bb9af7;
+}
+
+.hljs-string {
+  color: #9ece6a;
+}
+
+.hljs-number {
+  color: #ff9e64;
+}
+
+.hljs-comment {
+  color: var(--muted);
+}
+
+.hljs-title,
+.hljs-built_in {
+  color: #7aa2f7;
+}
+
+.hljs-type,
+.hljs-attr,
+.hljs-property {
+  color: #7dcfff;
+}

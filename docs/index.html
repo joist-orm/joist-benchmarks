@@ -26,13 +26,14 @@
         <button type="button" id="show-all">Show all</button>
       </fieldset>
       <p class="hint">
-        Press a size to sort the ORM columns by that row.
+        Press a size to sort the ORM columns by that row, or <b>…</b> to see a cell's code and SQL.
         <button type="button" id="toggle-all"></button>
       </p>
       <div class="scroll" role="region" aria-label="Benchmark results" tabindex="0">
         <table id="table"></table>
       </div>
     </main>
+    <dialog id="details" aria-labelledby="details-title" closedby="any"></dialog>
     <noscript>This page needs JavaScript to show the results.</noscript>
   </body>
 </html>

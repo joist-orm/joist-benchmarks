@@ -4381,6 +4381,7 @@ __metadata:
     benchmark-typeorm: "workspace:^"
     cli-table3: "npm:^0.6.5"
     colors: "npm:^1.4.0"
+    highlight.js: "npm:^11.13.0"
     mitata: "npm:^1.0.34"
     postgres: "npm:^4.4.0"
     seed-data: "workspace:^"
@@ -6054,6 +6055,13 @@ __metadata:
     capital-case: "npm:^1.0.4"
     tslib: "npm:^2.0.3"
   checksum: 10c0/c9f295d9d8e38fa50679281fd70d80726962256e888a76c8e72e526453da7a1832dcb427caa716c1ad5d79841d4537301b90156fa30298fefd3d68f4ea2181bb
+  languageName: node
+  linkType: hard
+
+"highlight.js@npm:^11.13.0":
+  version: 11.13.0
+  resolution: "highlight.js@npm:11.13.0"
+  checksum: 10c0/ea37bb45b0c1c1b5e70b812e4d25a3b91bb8c629f6ceb30e1b7d0cd3bcafb8b1f2b851710e0c62abafaaeb6d1f639a8bed28fdfed8c473a77d18c3274a3188db
   languageName: node
   linkType: hard
 

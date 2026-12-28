@@ -23,11 +23,12 @@ import fs from "fs/promises";
 import { findPackageJSON } from "node:module";
 import postgres from "postgres";
 import { type AllOperations, type Context, getDatabaseUrl, getData, operations } from "seed-data";
-import { buildTable, type Results, type TableCell, type Tone } from "../../../docs/table.mjs";
+import { buildTable, type Details, type Results, type TableCell, type Tone } from "../../../docs/table.mjs";
+import { buildDetails, readCode } from "./details.ts";
 import { renderSvg } from "./svg.ts";
 import { setToxiproxyLatency } from "./toxi-init.ts";
 
-type OrmConfig = {
+export type OrmConfig = {
   getContext: () => Promise<any>;
   getOperations: () => AllOperations<any>;
   workspace: string;
@@ -151,10 +152,22 @@ const sql = postgres(getDatabaseUrl("driver"));
 // opOne_10   ...
 // opTwo_1    ...
 // opTwo_10   ...
-type BenchmarkResult = {
+export type BenchmarkResult = {
   operation: string;
   size: number;
-  orms: Record<string, { durations: number[]; queries: { count: number; chars: number } }>;
+  orms: Record<string, OrmResult>;
+};
+
+/**
+ * One ORM's samples for an operation at one size.
+ *
+ * `queries` averages every sample, but `statements` only has the distinct SQL statements from the last one.
+ * I.e. `prisma_v6` can average 102 queries, and have 101 calls in `statements`.
+ */
+type OrmResult = {
+  durations: number[];
+  queries: { count: number; chars: number };
+  statements: { calls: number; sql: string }[];
 };
 
 // Track the connection pools to shutdown
@@ -173,7 +186,7 @@ async function runBenchmark(
     // Use the configured size, otherwise each operation has a default set of sizes
     const sizes = _sizes || (operations as any)[op].sizes;
     for (const size of sizes) {
-      const row: Record<string, { durations: number[]; queries: { count: number; chars: number } }> = {};
+      const row: Record<string, OrmResult> = {};
       for (const [name, config] of Object.entries(orms)) {
         if (!ormKeys.includes(name)) continue;
         try {
@@ -188,6 +201,7 @@ async function runBenchmark(
             const durations: number[] = [];
             let queriesCount = 0;
             let queriesChars = 0;
+            let statements: OrmResult["statements"] = [];
             for (const _ of Array(samples)) {
               await o.beforeEach(runCtx);
               await sql`SELECT pg_stat_statements_reset()`;
@@ -197,15 +211,18 @@ async function runBenchmark(
               await o.run(runCtx);
               const endTime = performance.now();
 
-              // Get the number of queries issued
+              // Get the queries issued. List the most frequent statements first, and sort ties by their SQL, so that
+              // the order stays the same between runs.
               const stats = await sql`
                 select sum(calls) as calls, query from pg_stat_statements
                 where query not like '%pg_stat%' and query not like '%pg_catalog%'
                 group by query
+                order by calls desc, query
               `;
               durations.push(endTime - startTime);
               queriesCount += stats.map((s) => Number(s.calls)).reduce(sum);
               queriesChars += stats.map((s) => Number(s.calls * s.query.length)).reduce(sum);
+              statements = stats.map((s) => ({ calls: Number(s.calls), sql: s.query }));
               await fs.writeFile(
                 `../../queries/${name}-${op}-${size}.sql`,
                 stats.map((s) => `num=${s.calls} sql=${s.query}`).join("\n"),
@@ -217,6 +234,7 @@ async function runBenchmark(
                 count: Math.round(queriesCount / samples),
                 chars: Math.round(queriesChars / samples),
               },
+              statements,
             };
           }
         } catch (error) {
@@ -232,7 +250,7 @@ async function runBenchmark(
 
 /** Print the results as a table, with the fastest ORMs on the left. */
 function displayResults(results: Results): void {
-  const { orms: ormNames, totals, groups } = buildTable(results, Object.keys(results.orms));
+  const { orms: ormNames, total, groups } = buildTable(results, Object.keys(results.orms));
   const table = new Table({
     head: ["Operation", "Size", "Description", ...ormNames.map((orm) => colors.cyan(orm))],
     colAligns: ["left", "right", "left", ...ormNames.map(() => "center" as const)],
@@ -248,10 +266,8 @@ function displayResults(results: Results): void {
     }
   }
 
-  // Print the totals last, so that they are still on screen when a long table scrolls.
-  for (const total of totals) {
-    table.push([total.label, "", "", ...ormNames.map((orm) => formatCell(total.cells[orm]))]);
-  }
+  // Print the total last, so that it is still on screen when a long table scrolls.
+  table.push(["Total", "", "", ...ormNames.map((orm) => formatCell(total.cells[orm]))]);
   console.log(table.toString());
 }
 
@@ -261,7 +277,7 @@ function formatCell(cell: TableCell | undefined): string {
   // I.e. 5 filled characters for an ORM that took half as long as the slowest one.
   const barLength = Math.round(cell.bar * 10);
   const bar = "█".repeat(barLength) + "░".repeat(10 - barLength);
-  return [toneColors[cell.tone](cell.label), bar, cell.detail].join("\n");
+  return [toneColors[cell.tone](cell.label), bar, toneColors[cell.detailTone](cell.detail)].join("\n");
 }
 
 const toneColors: Record<Tone, (s: string) => string> = {
@@ -308,11 +324,12 @@ async function getInstalledVersion(workspace: string, library: string): Promise<
   return JSON.parse(await fs.readFile(path, "utf8")).version;
 }
 
-/** Write `results.json` for the GitHub Pages site, and `results.svg` for the README. */
-async function saveResults(results: Results): Promise<void> {
+/** Write `results.json` and `details.json` for the GitHub Pages site, and `results.svg` for the README. */
+async function saveResults(results: Results, details: Details): Promise<void> {
   await fs.writeFile("../../docs/results.json", `${JSON.stringify(results, undefined, 2)}\n`);
+  await fs.writeFile("../../docs/details.json", `${JSON.stringify(details, undefined, 2)}\n`);
   await fs.writeFile("../../docs/results.svg", renderSvg(results));
-  console.log("Saved docs/results.json and docs/results.svg");
+  console.log("Saved docs/results.json, docs/details.json, and docs/results.svg");
 }
 
 /** Drop each ORM's two slowest durations as likely outliers. */
@@ -375,8 +392,9 @@ async function runAllBenchmarks(): Promise<void> {
   console.log(colors.green("latency=") + latency);
   console.log("");
   await setToxiproxyLatency(latency);
-  // Look up the versions first, so that a failed lookup doesn't throw away a finished run.
+  // Look up the versions and the code first, so that a failed lookup doesn't throw away a finished run.
   const ormInfos = await getOrmInfos(ormNames);
+  const code = cli.args.save ? await readCode(orms, ormNames, ops) : undefined;
   const results = await runBenchmark(ormNames, ops, sizes);
   const summary: Results = {
     date: new Date().toISOString().slice(0, 10),
@@ -386,7 +404,7 @@ async function runAllBenchmarks(): Promise<void> {
     rows: averageResults(dropOutliers(ormNames, results)),
   };
   displayResults(summary);
-  if (cli.args.save) await saveResults(summary);
+  if (code) await saveResults(summary, buildDetails(code, results));
   for (const [, ctx] of contexts.entries()) {
     if (ctx.shutdown) await ctx.shutdown();
   }

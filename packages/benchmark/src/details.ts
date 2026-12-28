@@ -52,9 +52,9 @@ async function readRunMethod(workspace: string, operation: string): Promise<{ pa
   return { path, html: hljs.highlight(code, { language: "typescript" }).value };
 }
 
-/** Highlight a statement's SQL, and fold its repeated rows and parameters. */
+/** Turn a statement's SQL into short, highlighted HTML for the dialogs on the GitHub Pages site. */
 function highlightSql(sql: string): string {
-  return hljs.highlight(foldParams(sql), { language: "pgsql" }).value;
+  return hljs.highlight(breakAfterCte(foldParams(sql)), { language: "pgsql" }).value;
 }
 
 /**
@@ -73,6 +73,22 @@ function foldParams(sql: string): string {
   return rows.replace(/(\$\d+)((?:\s*,\s*\$\d+){9,})/g, (_, first: string, rest: string) => {
     return `${first} /* + ${(rest.split("$").length - 1).toLocaleString("en-US")} more params */`;
   });
+}
+
+/**
+ * Start a new line after a statement's `WITH` clause, so that readers can quickly see what the statement does.
+ *
+ * I.e. Joist's `WITH data AS (...) INSERT INTO book ...` becomes two lines, and the second starts with `INSERT`.
+ */
+function breakAfterCte(sql: string): string {
+  // Other statements already start with their main keyword. Without this check, we would also split
+  // `INSERT INTO book (id) SELECT ...` before its `SELECT`.
+  if (!/^\s*WITH\b/i.test(sql)) return sql;
+
+  // Break at the first `)` that comes right before a keyword. In Joist's SQL, this `)` ends the `WITH` clause,
+  // because the clause only contains a simple `SELECT unnest(...)`. A later match is part of the main statement,
+  // i.e. the `SELECT` in `INSERT INTO book (id) SELECT * FROM data`, so it stays on its line.
+  return sql.replace(/\)\s+(?=(INSERT|UPDATE|DELETE|SELECT)\b)/i, ")\n");
 }
 
 /** Remove the parameter numbers, i.e. `($1, $2)` and `($3, $4)` both become `($, $)`. */

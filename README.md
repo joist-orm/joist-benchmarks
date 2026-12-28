@@ -86,7 +86,9 @@ The benchmark uses a simple schema with four entities:
 ## Primary Benchmarks
 
 ```bash
-# Start the database
+# Start the database.
+# If you last ran it on Postgres 16, run `docker compose down` first. Otherwise, Compose reuses the old data
+# directory, and Postgres 17 can't read it. You won't lose anything, because each benchmark creates its own rows.
 docker compose up -d
 
 # Generate json files with seed data (one time)

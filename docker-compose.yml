@@ -1,6 +1,12 @@
 services:
   db:
-    image: postgres:16
+    # `yarn benchmark` sorts each ORM's SQL by the `stats_since` column in `pg_stat_statements`.
+    # Postgres 16 doesn't have this column, so every benchmark would fail.
+    #
+    # Before we upgrade to Postgres 18, `yarn benchmark` needs another way to measure the size of each ORM's SQL.
+    # Postgres 18 records a long `IN ($1, $2, $3)` as `IN ($1 /*, ... */)`, so our sizes would be too small.
+    # I.e. Prisma 7's `bulkLoad` at size 100 would show 1kb of SQL instead of 39kb.
+    image: postgres:17
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres

@@ -174,7 +174,7 @@ thead small {
 }
 
 dialog {
-  width: min(64rem, 100vw - 2rem);
+  width: min(100rem, 100vw - 2rem);
   max-height: calc(100vh - 2rem);
   padding: 0 1rem 1rem;
   border: 1px solid var(--border);
@@ -184,6 +184,10 @@ dialog {
 
 dialog::backdrop {
   background: rgb(0 0 0 / 60%);
+}
+
+dialog p {
+  margin: 0.125rem 0;
 }
 
 h2 {
@@ -227,6 +231,7 @@ pre {
   padding: 0.5rem 0.75rem;
   background: var(--raised);
   font: inherit;
+  font-size: 0.75rem;
   /* ORMs write each statement as one long line, so wrap it. */
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -275,4 +280,27 @@ code {
 
 .sort:hover {
   text-decoration: underline;
+}
+
+/*
+ * Show the code and the SQL side by side when both fit, because visitors can miss SQL that is below a long code sample.
+ * Each one scrolls on its own, so the SQL stays in view while the visitor scrolls the code.
+ */
+@media (min-width: 60rem) {
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    gap: 1rem;
+    min-height: 0;
+  }
+
+  .panes > section {
+    overflow-y: auto;
+  }
 }

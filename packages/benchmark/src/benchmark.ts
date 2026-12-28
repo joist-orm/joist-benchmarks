@@ -340,6 +340,26 @@ async function saveResults(results: Results, details: Details): Promise<void> {
   console.log("Saved docs/results.json, docs/details.json, and docs/results.svg");
 }
 
+/** Replace complete ORM columns while keeping the other measurements and the date of the last full run. */
+async function updateColumns(published: Results, results: Results, details: Details): Promise<void> {
+  const publishedDetails: Details = JSON.parse(await fs.readFile("../../docs/details.json", "utf8"));
+
+  // We replace all of an ORM's code and SQL together. Skipping a row would leave its old timing under a new version.
+  const names = Object.keys(results.orms);
+  if (published.rows.length !== results.rows.length) throw new Error("Benchmark rows changed; run a full --save");
+  for (const row of published.rows) {
+    const fresh = results.rows.find((r) => r.operation === row.operation && r.size === row.size);
+    if (!fresh || fresh.description !== row.description) throw new Error("Benchmark rows changed; run a full --save");
+    for (const name of names) {
+      if (!fresh.orms[name]) throw new Error(`Missing ${name} ${row.operation} x ${row.size}; results unchanged`);
+      row.orms[name] = fresh.orms[name];
+    }
+  }
+  Object.assign(published.orms, results.orms);
+  Object.assign(publishedDetails, details);
+  await saveResults(published, publishedDetails);
+}
+
 /** Drop each ORM's two slowest durations as likely outliers. */
 function dropOutliers(ormNames: string[], results: BenchmarkResult[]): BenchmarkResult[] {
   for (const result of results) {
@@ -372,18 +392,17 @@ async function runAllBenchmarks(): Promise<void> {
       latency: numberArgument({ description: "latency of SQL operation in millis", defaultValue: 2 }),
       save: booleanArgument({
         character: "s",
-        description: "run every ORM, driver and operation, and publish the results to docs/",
+        description: "publish all results to docs/, or update selected columns with --orm",
       }),
     },
     { expectOperands: false },
   );
 
-  // `--save` replaces the published results, so a filtered run would remove everything it skipped.
-  if (cli.args.save && (cli.args.orm?.length || cli.args.op?.length || cli.args.size?.length)) {
-    throw new Error("--save publishes a full run, so it can't be combined with --orm, --op, or --size");
+  if (cli.args.save && (cli.args.op?.length || cli.args.size?.length)) {
+    throw new Error("--save needs every operation and size for each selected ORM");
   }
 
-  // Visitors can add the drivers to the table on the GitHub Pages site, so `--save` includes them.
+  // Visitors can show the drivers on GitHub Pages, so `--save` includes them by default.
   const defaults = cli.args.save ? allOrms : allOrms.filter((orm) => !drivers.includes(orm));
   const ormNames = cli.args.orm?.length ? cli.args.orm : defaults;
   const ops = cli.args.op && cli.args.op.length > 0 ? cli.args.op : Object.keys(operations);
@@ -391,6 +410,15 @@ async function runAllBenchmarks(): Promise<void> {
   const sizes = cli.args.size && cli.args.size.length > 0 ? cli.args.size : undefined;
   // cli.args.latency is `number | undefined`, but I expected `number` b/c it has a default
   const latency = cli.args.latency ?? 2;
+
+  // The table reports one Node version and latency for all columns. Check both before running any samples.
+  let published: Results | undefined;
+  if (cli.args.save && cli.args.orm?.length) {
+    published = JSON.parse(await fs.readFile("../../docs/results.json", "utf8")) as Results;
+    if (published.node !== process.versions.node || published.latency !== latency) {
+      throw new Error(`Use Node ${published.node} and --latency ${published.latency}, or run a full --save`);
+    }
+  }
 
   console.log(colors.green("=== ORM BENCHMARKS ==="));
   console.log(colors.green("orms=") + ormNames);
@@ -411,7 +439,11 @@ async function runAllBenchmarks(): Promise<void> {
     rows: averageResults(dropOutliers(ormNames, results)),
   };
   displayResults(summary);
-  if (code) await saveResults(summary, buildDetails(code, results));
+  if (code) {
+    const details = buildDetails(code, results);
+    if (published) await updateColumns(published, summary, details);
+    else await saveResults(summary, details);
+  }
 }
 
 /** Given the durations (based on the number of samples), return the average in milliseconds. */

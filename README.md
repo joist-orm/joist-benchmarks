@@ -118,6 +118,16 @@ yarn benchmark --save
 By default, `yarn benchmark` runs both Joist Next configurations. `joist_next_preload` enables `JsonAggregatePreloader`.
 Add `--save` to include all three database drivers and publish the results.
 
+To refresh only selected columns, run:
+
+```bash
+yarn benchmark --save --orm joist_next joist_next_preload
+```
+
+This updates the selected versions, timings, code and SQL for every operation and size. The date stays at the last full run.
+The CLI checks that the Node version and latency match the published results. Use the same machine and seed data
+to keep timings comparable. Run a full `yarn benchmark --save` after changing the workload.
+
 `--save` overwrites three files in `docs/`. Commit all of them:
 
 - `results.svg` is the table in this README.
@@ -127,7 +137,8 @@ Add `--save` to include all three database drivers and publish the results.
 To view the full table locally, run `npx serve docs`. Browsers block the page's scripts if you open `index.html` as a file.
 
 When you add a new stable major version of an ORM, move `headline: true` to its entry in `packages/benchmark/src/benchmark.ts`.
-The README shows those stable versions. The interactive table also shows both Joist Next configurations by default.
+The interactive table shows the README's stable versions plus `joist_next` by default.
+Select **Joist all** to include `joist_next_preload` and the other Joist configurations.
 
 ## Pipeline Benchmarks
 

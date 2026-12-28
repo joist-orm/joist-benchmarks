@@ -48,16 +48,6 @@
       "version": "0.45.4",
       "headline": true
     },
-    "joist_next": {
-      "library": "joist-orm",
-      "version": "2.5.0-next.147",
-      "headline": false
-    },
-    "joist_next_pre": {
-      "library": "joist-orm",
-      "version": "2.5.0-next.147",
-      "headline": false
-    },
     "joist_v1": {
       "library": "joist-orm",
       "version": "1.294.0",
@@ -124,16 +114,6 @@
           "ms": 32.44,
           "queries": 7,
           "chars": 6074
-        },
-        "joist_next": {
-          "ms": 6.2,
-          "queries": 7,
-          "chars": 1550
-        },
-        "joist_next_pre": {
-          "ms": 5.54,
-          "queries": 7,
-          "chars": 1550
         },
         "joist_v1": {
           "ms": 20.74,
@@ -202,16 +182,6 @@
           "queries": 7,
           "chars": 60983
         },
-        "joist_next": {
-          "ms": 20.35,
-          "queries": 7,
-          "chars": 1550
-        },
-        "joist_next_pre": {
-          "ms": 20.12,
-          "queries": 7,
-          "chars": 1550
-        },
         "joist_v1": {
           "ms": 39.86,
           "queries": 7,
@@ -273,16 +243,6 @@
           "ms": 315.8,
           "queries": 7,
           "chars": 647887
-        },
-        "joist_next": {
-          "ms": 163.4,
-          "queries": 7,
-          "chars": 1550
-        },
-        "joist_next_pre": {
-          "ms": 163.23,
-          "queries": 7,
-          "chars": 1550
         },
         "joist_v1": {
           "ms": 223.17,
@@ -351,16 +311,6 @@
           "queries": 1,
           "chars": 1742
         },
-        "joist_next": {
-          "ms": 10.78,
-          "queries": 5,
-          "chars": 380
-        },
-        "joist_next_pre": {
-          "ms": 10,
-          "queries": 1,
-          "chars": 714
-        },
         "joist_v1": {
           "ms": 11.18,
           "queries": 5,
@@ -428,16 +378,6 @@
           "queries": 1,
           "chars": 1742
         },
-        "joist_next": {
-          "ms": 12.73,
-          "queries": 5,
-          "chars": 380
-        },
-        "joist_next_pre": {
-          "ms": 9.62,
-          "queries": 1,
-          "chars": 714
-        },
         "joist_v1": {
           "ms": 13.6,
           "queries": 5,
@@ -499,16 +439,6 @@
           "ms": 124.97,
           "queries": 1,
           "chars": 1742
-        },
-        "joist_next": {
-          "ms": 32.31,
-          "queries": 5,
-          "chars": 380
-        },
-        "joist_next_pre": {
-          "ms": 39.58,
-          "queries": 1,
-          "chars": 714
         },
         "joist_v1": {
           "ms": 46.59,
@@ -577,16 +507,6 @@
           "queries": 2,
           "chars": 288
         },
-        "joist_next": {
-          "ms": 5.11,
-          "queries": 2,
-          "chars": 194
-        },
-        "joist_next_pre": {
-          "ms": 5.24,
-          "queries": 2,
-          "chars": 194
-        },
         "joist_v1": {
           "ms": 5.67,
           "queries": 2,
@@ -654,16 +574,6 @@
           "queries": 11,
           "chars": 1773
         },
-        "joist_next": {
-          "ms": 5.97,
-          "queries": 2,
-          "chars": 379
-        },
-        "joist_next_pre": {
-          "ms": 6.01,
-          "queries": 2,
-          "chars": 379
-        },
         "joist_v1": {
           "ms": 6.92,
           "queries": 2,
@@ -725,16 +635,6 @@
           "ms": 12.07,
           "queries": 101,
           "chars": 16623
-        },
-        "joist_next": {
-          "ms": 7.94,
-          "queries": 2,
-          "chars": 379
-        },
-        "joist_next_pre": {
-          "ms": 7.52,
-          "queries": 2,
-          "chars": 379
         },
         "joist_v1": {
           "ms": 12.27,
@@ -803,16 +703,6 @@
           "queries": 3,
           "chars": 144
         },
-        "joist_next": {
-          "ms": 2.61,
-          "queries": 3,
-          "chars": 357
-        },
-        "joist_next_pre": {
-          "ms": 2.57,
-          "queries": 3,
-          "chars": 357
-        },
         "joist_v1": {
           "ms": 7.41,
           "queries": 3,
@@ -879,16 +769,6 @@
           "ms": 9.6,
           "queries": 3,
           "chars": 499
-        },
-        "joist_next": {
-          "ms": 2.65,
-          "queries": 3,
-          "chars": 357
-        },
-        "joist_next_pre": {
-          "ms": 2.72,
-          "queries": 3,
-          "chars": 357
         },
         "joist_v1": {
           "ms": 7.56,
@@ -957,16 +837,6 @@
           "queries": 3,
           "chars": 4400
         },
-        "joist_next": {
-          "ms": 3.21,
-          "queries": 3,
-          "chars": 357
-        },
-        "joist_next_pre": {
-          "ms": 3.3,
-          "queries": 3,
-          "chars": 357
-        },
         "joist_v1": {
           "ms": 8.41,
           "queries": 3,
@@ -1033,16 +903,6 @@
           "ms": 26.32,
           "queries": 3,
           "chars": 47001
-        },
-        "joist_next": {
-          "ms": 9.68,
-          "queries": 3,
-          "chars": 357
-        },
-        "joist_next_pre": {
-          "ms": 8.81,
-          "queries": 3,
-          "chars": 357
         },
         "joist_v1": {
           "ms": 16.91,
@@ -1111,16 +971,6 @@
           "queries": 2,
           "chars": 703
         },
-        "joist_next": {
-          "ms": 5.08,
-          "queries": 2,
-          "chars": 136
-        },
-        "joist_next_pre": {
-          "ms": 4.9,
-          "queries": 2,
-          "chars": 136
-        },
         "joist_v1": {
           "ms": 5.26,
           "queries": 2,
@@ -1188,16 +1038,6 @@
           "queries": 11,
           "chars": 6139
         },
-        "joist_next": {
-          "ms": 5.35,
-          "queries": 2,
-          "chars": 136
-        },
-        "joist_next_pre": {
-          "ms": 5.36,
-          "queries": 2,
-          "chars": 136
-        },
         "joist_v1": {
           "ms": 5.63,
           "queries": 2,
@@ -1259,16 +1099,6 @@
           "ms": 21.04,
           "queries": 101,
           "chars": 60499
-        },
-        "joist_next": {
-          "ms": 8.77,
-          "queries": 2,
-          "chars": 136
-        },
-        "joist_next_pre": {
-          "ms": 8.61,
-          "queries": 2,
-          "chars": 136
         },
         "joist_v1": {
           "ms": 9.08,

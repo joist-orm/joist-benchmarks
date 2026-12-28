@@ -137,8 +137,9 @@ const orms: Record<string, OrmConfig> = {
 
 // Normal runs skip the drivers. To run them, pass --orm or --save.
 const drivers = ["node_pg", "postgres_js", "postgrejs"];
-// Normal runs also skip the WIP variants. To run them, pass --orm or --save.
-const optInOrms = ["joist_next", "joist_next_pre"];
+// We only use these to benchmark an unreleased version of Joist, so normal runs and --save both skip them.
+// To run them, pass --orm.
+const unreleasedOrms = ["joist_next", "joist_next_pre"];
 
 const sql = postgres(getDatabaseUrl("driver"));
 
@@ -325,7 +326,7 @@ function dropOutliers(ormNames: string[], results: BenchmarkResult[]): Benchmark
 }
 
 async function runAllBenchmarks(): Promise<void> {
-  const defaultOrms = Object.keys(orms).filter((orm) => !drivers.includes(orm) && !optInOrms.includes(orm));
+  const releasedOrms = Object.keys(orms).filter((orm) => !unreleasedOrms.includes(orm));
   const cli = await parseCliArguments(
     "benchmark",
     {},
@@ -343,7 +344,7 @@ async function runAllBenchmarks(): Promise<void> {
       latency: numberArgument({ description: "latency of SQL operation in millis", defaultValue: 2 }),
       save: booleanArgument({
         character: "s",
-        description: "run every orm and operation, and publish the results to docs/",
+        description: "run every released orm and operation, and publish the results to docs/",
       }),
     },
     { expectOperands: false },
@@ -354,8 +355,8 @@ async function runAllBenchmarks(): Promise<void> {
     throw new Error("--save publishes a full run, so it can't be combined with --orm, --op, or --size");
   }
 
-  // Visitors can pick any ORM on the GitHub Pages site, so a full run includes the drivers and WIP variants.
-  const allOrms = cli.args.save ? Object.keys(orms) : defaultOrms;
+  // Visitors can add the drivers to the table on the GitHub Pages site, so `--save` includes them.
+  const allOrms = cli.args.save ? releasedOrms : releasedOrms.filter((orm) => !drivers.includes(orm));
   const ormNames = cli.args.orm?.length ? cli.args.orm : allOrms;
   const ops = cli.args.op && cli.args.op.length > 0 ? cli.args.op : Object.keys(operations);
   // cli.args.size is `number[]` but I expected `number[] | undefined` b/c it doesn't have a default

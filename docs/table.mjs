@@ -128,7 +128,7 @@ export function headlineOrms(results) {
   return Object.keys(results.orms).filter((orm) => results.orms[orm].headline);
 }
 
-export const drivers = ["node_pg", "postgres_js", "postgrejs"];
+export const drivers = ["node_pg", "node_pg_serial", "postgres_js", "postgrejs", "postgrejs_serial"];
 
 /**
  * Lists every row that can sort the table.

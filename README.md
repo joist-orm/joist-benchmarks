@@ -120,7 +120,12 @@ yarn benchmark --save
 ```
 
 By default, `yarn benchmark` runs both Joist Next configurations. `joist_next_preload` enables `JsonAggregatePreloader`.
-Add `--save` to include all three database drivers and publish the results.
+Add `--save` to include all five driver configurations and publish the results.
+
+Select **Drivers only** to compare `node_pg` and `postgrejs` with `node_pg_serial` and `postgrejs_serial`.
+The `_serial` variants disable pipelining: each connection waits for a response before sending its next query.
+Both modes run the same code. The loop benchmarks use one shared client for node-postgres and a pool of up to
+ten connections for PostgreJS, so PostgreJS can still run independent lookups concurrently in serial mode.
 
 To refresh only selected columns, run:
 

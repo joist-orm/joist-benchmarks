@@ -15,7 +15,8 @@ export function getOperations(): AllOperations<NodePgContext> {
   return { bulkCreate, bulkLoad, simpleCreate, loadInLoop, findInLoop };
 }
 
-export async function getContext(): Promise<Pick<NodePgContext, "pool" | "shutdown">> {
-  const pool = new Pool({ connectionString: getDatabaseUrl("node_pg"), pipeline: true });
+/** Allow the serial comparison to disable pipelining without changing the pool size. */
+export async function getContext(pipeline = true): Promise<Pick<NodePgContext, "pool" | "shutdown">> {
+  const pool = new Pool({ connectionString: getDatabaseUrl("node_pg"), pipeline });
   return { pool, shutdown: () => pool.end() };
 }

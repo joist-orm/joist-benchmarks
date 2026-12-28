@@ -40,7 +40,8 @@
 /**
  * One distinct SQL statement. The ORM ran it `calls` times, and `chars` is the length of one call's SQL.
  *
- * `html` is the highlighted SQL, with its repeated rows and parameters folded (see `foldParams` in `details.ts`).
+ * `html` is the highlighted SQL. It can show much less SQL than `chars` counts, because `highlightSql` in
+ * `details.ts` folds repeated rows and parameters.
  *
  * @typedef {{ calls: number, chars: number, html: string }} Statement
  */

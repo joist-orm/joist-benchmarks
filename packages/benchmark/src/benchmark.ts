@@ -211,13 +211,19 @@ async function runBenchmark(
               await o.run(runCtx);
               const endTime = performance.now();
 
-              // Get the queries issued. List the most frequent statements first, and sort ties by their SQL, so that
-              // the order stays the same between runs.
+              // Get the ORM's queries, and sort them by first use. The dialogs on the GitHub Pages site keep this
+              // order, so a visitor can follow the operation step by step, i.e. from `BEGIN` to `COMMIT`.
+              //
+              // `stats_since` is the time when Postgres started counting a statement. We reset the counts before
+              // each sample, so this is the time of the statement's first use in the current sample.
+              //
+              // Postgres can keep several entries for the same SQL text. Combine them by adding up their calls and
+              // using their earliest `stats_since`.
               const stats = await sql`
                 select sum(calls) as calls, query from pg_stat_statements
                 where query not like '%pg_stat%' and query not like '%pg_catalog%'
                 group by query
-                order by calls desc, query
+                order by min(stats_since)
               `;
               durations.push(endTime - startTime);
               queriesCount += stats.map((s) => Number(s.calls)).reduce(sum);

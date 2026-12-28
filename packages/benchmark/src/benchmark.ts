@@ -9,6 +9,7 @@ import * as postgres_js from "benchmark-postgres";
 import * as postgrejs from "benchmark-postgrejs";
 import * as prisma from "benchmark-prisma";
 import * as prisma_v7 from "benchmark-prisma-v7";
+import * as prisma_v8 from "benchmark-prisma-v8";
 import * as typeorm from "benchmark-typeorm";
 import Table from "cli-table3";
 import colors from "colors";
@@ -27,6 +28,7 @@ const orms = {
   mikro: { getContext: mikro.getContext, getOperations: mikro.getOperations },
   prisma: { getContext: prisma.getContext, getOperations: prisma.getOperations },
   prisma_v7: { getContext: prisma_v7.getContext, getOperations: prisma_v7.getOperations },
+  prisma_v8: { getContext: prisma_v8.getContext, getOperations: prisma_v8.getOperations },
   drizzle: { getContext: drizzle.getContext, getOperations: drizzle.getOperations },
   joist_next: { getContext: joist_next.getContext, getOperations: joist_next.getOperations },
   joist_next_pre: { getContext: joist_next.getContextPreload, getOperations: joist_next.getOperations },

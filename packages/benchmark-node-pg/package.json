@@ -22,7 +22,7 @@
     "build": "tsc"
   },
   "dependencies": {
-    "pg": "^8.23.0",
+    "pg": "^8.23.1",
     "seed-data": "workspace:*"
   },
   "devDependencies": {

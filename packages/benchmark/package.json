@@ -36,11 +36,12 @@
     "benchmark-postgres": "workspace:^",
     "benchmark-prisma": "workspace:^",
     "benchmark-prisma-v7": "workspace:^",
+    "benchmark-prisma-v8": "workspace:^",
     "benchmark-typeorm": "workspace:^",
     "cli-table3": "^0.6.5",
     "colors": "^1.4.0",
     "mitata": "^1.0.34",
-    "postgres": "^3.4.9",
+    "postgres": "^4.4.0",
     "seed-data": "workspace:^"
   },
   "devDependencies": {

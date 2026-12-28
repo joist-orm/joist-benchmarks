@@ -1,8 +1,8 @@
 # Joist Next Benchmark
 
-This is an opt-in copy of `benchmark-joist-v2` for benchmarking unreleased Joist changes.
+This is an opt-in copy of `benchmark-joist-v2` for benchmarking Joist changes before their stable release.
 
-It currently uses the continuous release for [joist-orm/joist-orm#1944](https://github.com/joist-orm/joist-orm/pull/1944). The PR package is used instead of a Git workspace dependency because it includes built artifacts and references the matching WIP versions of Joist's other workspaces.
+`package.json` pins one `joist-orm` prerelease from npm's `next` tag.
 
 Run it explicitly alongside the released version:
 
@@ -12,10 +12,10 @@ yarn benchmark --orm joist_v2 joist_next --latency 0
 
 `joist_next` and `joist_next_pre` are excluded from default benchmark runs.
 
-After the PR receives a new continuous build, update the pinned WIP packages and generated entities with:
+To update to the newest `next` release and regenerate the entities, run:
 
 ```bash
 yarn workspace benchmark-joist-next update-joist
 ```
 
-The command defaults to PR 1944. Pass another PR number as an argument to switch WIP branches, i.e. `yarn workspace benchmark-joist-next update-joist 1234`.
+To benchmark an unmerged PR instead, pass its number, i.e. `yarn workspace benchmark-joist-next update-joist 1234`. The script then pins the PR's latest continuous release from pkg.pr.new.

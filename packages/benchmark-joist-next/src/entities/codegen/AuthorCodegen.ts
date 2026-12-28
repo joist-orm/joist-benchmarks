@@ -10,11 +10,13 @@ import {
   failNoIdYet,
   type FilterOf,
   type Flavor,
-  getField,
+  getColdField,
   type GraphQLFilterOf,
   hasMany,
+  type IdOf,
   isLoaded,
   type JsonPayload,
+  keyToTaggedId,
   type Lens,
   type Loaded,
   type LoadHint,
@@ -29,10 +31,11 @@ import {
   setField,
   setOpts,
   type TaggedId,
-  toIdOf,
   toJSON,
   type ToJsonHint,
   updatePartial,
+  type ValidJsonHint,
+  type ValidLoadHint,
   type ValueFilter,
   type ValueGraphQLFilter,
 } from "joist-orm";
@@ -48,6 +51,15 @@ export interface AuthorFields {
   createdAt: { kind: "primitive"; type: Date; unique: false; nullable: never; derived: true };
   updatedAt: { kind: "primitive"; type: Date; unique: false; nullable: never; derived: true };
   books: { kind: "o2m"; type: Book };
+}
+
+export interface AuthorColumns {
+  id: { fieldName: "id"; type: IdOf<Author>; entity: Author; nullable: false; insert: "optional"; update: false };
+  firstName: { type: string; fieldName: "firstName"; nullable: false; insert: "required"; update: true };
+  lastName: { type: string; fieldName: "lastName"; nullable: false; insert: "required"; update: true };
+  email: { type: string; fieldName: "email"; nullable: false; insert: "required"; update: true };
+  createdAt: { type: Date; fieldName: "createdAt"; nullable: false; insert: "optional"; update: true };
+  updatedAt: { type: Date; fieldName: "updatedAt"; nullable: false; insert: "optional"; update: true };
 }
 
 export interface AuthorOpts {
@@ -117,6 +129,9 @@ declare module "joist-core" {
       orderType: AuthorOrder;
       optsType: AuthorOpts;
       fieldsType: AuthorFields;
+      columnsType: AuthorColumns;
+      inheritanceType: never;
+      supportsEmExecute: true;
       optIdsType: AuthorIdsOpts;
       factoryExtrasType: AuthorFactoryExtras;
       factoryOptsType: Parameters<typeof newAuthor>[1];
@@ -124,7 +139,7 @@ declare module "joist-core" {
   }
 }
 
-export abstract class AuthorCodegen extends BaseEntity<EntityManager, string> implements Entity {
+export abstract class AuthorCodegen extends BaseEntity<EntityManager, string, number> implements Entity {
   static readonly tagName = "a";
   static readonly metadata: EntityMetadata<Author>;
 
@@ -133,11 +148,11 @@ export abstract class AuthorCodegen extends BaseEntity<EntityManager, string> im
   readonly books: Collection<Author, Book> = hasMany();
 
   get id(): AuthorId {
-    return this.idMaybe || failNoIdYet("Author");
+    return this.idMaybe ?? failNoIdYet("Author");
   }
 
   get idMaybe(): AuthorId | undefined {
-    return toIdOf(authorMeta, this.idTaggedMaybe);
+    return this.idTaggedMaybe;
   }
 
   get idTagged(): TaggedId {
@@ -145,39 +160,47 @@ export abstract class AuthorCodegen extends BaseEntity<EntityManager, string> im
   }
 
   get idTaggedMaybe(): TaggedId | undefined {
-    return getField(this, "id");
+    if ((this.__readFields & 8) !== 0 && this.__taggedId !== undefined) {
+      return this.__taggedId;
+    }
+    const id = this.idDbMaybe;
+    return id === undefined ? undefined : (this.__taggedId ??= keyToTaggedId(authorMeta, id)!);
+  }
+
+  get idDbMaybe(): number | undefined {
+    return (this.__readFields & 8) !== 0 ? this.__values.id : getColdField(this, "id", 3);
   }
 
   get firstName(): string {
-    return getField(this, "firstName");
+    return (this.__readFields & 4) !== 0 ? this.__values.firstName : getColdField(this, "firstName", 2);
   }
 
   set firstName(firstName: string) {
-    setField(this, "firstName", firstName);
+    setField(this, 2, firstName);
   }
 
   get lastName(): string {
-    return getField(this, "lastName");
+    return (this.__readFields & 16) !== 0 ? this.__values.lastName : getColdField(this, "lastName", 4);
   }
 
   set lastName(lastName: string) {
-    setField(this, "lastName", lastName);
+    setField(this, 4, lastName);
   }
 
   get email(): string {
-    return getField(this, "email");
+    return (this.__readFields & 2) !== 0 ? this.__values.email : getColdField(this, "email", 1);
   }
 
   set email(email: string) {
-    setField(this, "email", email);
+    setField(this, 1, email);
   }
 
   get createdAt(): Date {
-    return getField(this, "createdAt");
+    return (this.__readFields & 1) !== 0 ? this.__values.createdAt : getColdField(this, "createdAt", 0);
   }
 
   get updatedAt(): Date {
-    return getField(this, "updatedAt");
+    return (this.__readFields & 32) !== 0 ? this.__values.updatedAt : getColdField(this, "updatedAt", 5);
   }
 
   /**
@@ -268,16 +291,21 @@ export abstract class AuthorCodegen extends BaseEntity<EntityManager, string> im
     return loadLens(this as any as Author, fn, opts);
   }
 
+  populate<const H extends LoadHint<Author>>(
+    opts: { hint: H & ValidLoadHint<Author, H>; forceReload?: boolean },
+  ): Promise<Loaded<Author, H>>;
   /**
    * Hydrate this entity using a load hint
    *
    * @see {@link https://joist-orm.io/features/loading-entities#1-object-graph-navigation | Loading entities} on the Joist docs
    */
-  populate<const H extends LoadHint<Author>>(hint: H): Promise<Loaded<Author, H>>;
-  populate<const H extends LoadHint<Author>>(opts: { hint: H; forceReload?: boolean }): Promise<Loaded<Author, H>>;
-  populate<const H extends LoadHint<Author>, V>(hint: H, fn: (a: Loaded<Author, H>) => V): Promise<V>;
+  populate<const H extends LoadHint<Author>>(hint: H & ValidLoadHint<Author, H>): Promise<Loaded<Author, H>>;
   populate<const H extends LoadHint<Author>, V>(
-    opts: { hint: H; forceReload?: boolean },
+    opts: { hint: H & ValidLoadHint<Author, H>; forceReload?: boolean },
+    fn: (a: Loaded<Author, H>) => V,
+  ): Promise<V>;
+  populate<const H extends LoadHint<Author>, V>(
+    hint: H & ValidLoadHint<Author, H>,
     fn: (a: Loaded<Author, H>) => V,
   ): Promise<V>;
   populate<const H extends LoadHint<Author>, V>(
@@ -311,7 +339,7 @@ export abstract class AuthorCodegen extends BaseEntity<EntityManager, string> im
    * @see {@link https://joist-orm.io/advanced/json-payloads | Json Payloads} on the Joist docs
    */
   toJSON(): object;
-  toJSON<const H extends ToJsonHint<Author>>(hint: H): Promise<JsonPayload<Author, H>>;
+  toJSON<const H extends ToJsonHint<Author>>(hint: H & ValidJsonHint<Author, H>): Promise<JsonPayload<Author, H>>;
   toJSON(hint?: any): object {
     return !hint || typeof hint === "string" ? super.toJSON() : toJSON(this, hint);
   }

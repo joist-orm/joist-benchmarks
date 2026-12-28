@@ -30,9 +30,9 @@
     "seed-data": "workspace:^"
   },
   "devDependencies": {
-    "@types/node": "^22.19.11",
+    "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "prisma": "7.10.1",
-    "typescript": "^5.9.3"
+    "typescript": "^7.1.2"
   }
 }

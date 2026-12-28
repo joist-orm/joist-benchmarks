@@ -1,6 +1,6 @@
 {
   "name": "joist-benchmarks",
-  "packageManager": "yarn@4.7.0",
+  "packageManager": "yarn@4.19.0",
   "private": true,
   "scripts": {
     "generate-seed-data": "yarn workspace seed-data generate",
@@ -13,9 +13,9 @@
     "codegen": "yarn workspaces foreach --all run codegen"
   },
   "devDependencies": {
-    "prettier": "^3.9.6",
-    "tsx": "^4.23.1",
-    "typescript": "^5.9.3"
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
   },
   "workspaces": [
     "packages/*"

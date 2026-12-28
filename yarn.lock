@@ -4300,6 +4300,18 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"benchmark-prisma-v6@workspace:^, benchmark-prisma-v6@workspace:packages/benchmark-prisma-v6":
+  version: 0.0.0-use.local
+  resolution: "benchmark-prisma-v6@workspace:packages/benchmark-prisma-v6"
+  dependencies:
+    "@prisma/client": "npm:6.19.3"
+    "@types/node": "npm:^22.19.11"
+    prisma: "npm:6.19.3"
+    seed-data: "workspace:^"
+    typescript: "npm:^5.9.3"
+  languageName: unknown
+  linkType: soft
+
 "benchmark-prisma-v7@workspace:^, benchmark-prisma-v7@workspace:packages/benchmark-prisma-v7":
   version: 0.0.0-use.local
   resolution: "benchmark-prisma-v7@workspace:packages/benchmark-prisma-v7"
@@ -4334,18 +4346,6 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"benchmark-prisma@workspace:^, benchmark-prisma@workspace:packages/benchmark-prisma":
-  version: 0.0.0-use.local
-  resolution: "benchmark-prisma@workspace:packages/benchmark-prisma"
-  dependencies:
-    "@prisma/client": "npm:6.19.3"
-    "@types/node": "npm:^22.19.11"
-    prisma: "npm:6.19.3"
-    seed-data: "workspace:^"
-    typescript: "npm:^5.9.3"
-  languageName: unknown
-  linkType: soft
-
 "benchmark-typeorm@workspace:^, benchmark-typeorm@workspace:packages/benchmark-typeorm":
   version: 0.0.0-use.local
   resolution: "benchmark-typeorm@workspace:packages/benchmark-typeorm"
@@ -4375,7 +4375,7 @@ __metadata:
     benchmark-node-pg: "workspace:^"
     benchmark-postgrejs: "workspace:^"
     benchmark-postgres: "workspace:^"
-    benchmark-prisma: "workspace:^"
+    benchmark-prisma-v6: "workspace:^"
     benchmark-prisma-v7: "workspace:^"
     benchmark-prisma-v8: "workspace:^"
     benchmark-typeorm: "workspace:^"

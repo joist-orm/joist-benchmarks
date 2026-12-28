@@ -5,7 +5,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = "postgresql://postgres:postgres@localhost:5432/benchmark?application_name=prisma"
+  url      = "postgresql://postgres:postgres@localhost:5432/benchmark?application_name=prisma_v6"
 }
 
 model Author {

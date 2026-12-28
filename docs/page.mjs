@@ -42,6 +42,10 @@ async function main() {
   }
 
   byId("show-default").onclick = () => update({ orms: headlineOrms(results) });
+  byId("show-prisma").onclick = () => {
+    // I.e. `prisma_v6`, `prisma_v7`, and `prisma_v8`.
+    update({ orms: Object.keys(results.orms).filter((orm) => orm.startsWith("prisma")) });
+  };
   byId("show-all").onclick = () => update({ orms: Object.keys(results.orms) });
   byId("toggle-all").onclick = () => {
     const operations = buildTable(results, []).groups.map((group) => group.operation);
@@ -121,7 +125,8 @@ function drawBodies(table, view, update) {
     const summary = drawRow(table.orms, subtotal, toggle, "all", "All sizes", view.sort, onSort);
     summary.className = "summary";
     const sizes = rows.map((row) => {
-      return drawRow(table.orms, row, operation, String(row.size), row.description, view.sort, onSort);
+      // Leave the operation blank, so that the sizes look like children of the subtotal row and not like its siblings.
+      return drawRow(table.orms, row, "", String(row.size), row.description, view.sort, onSort);
     });
     return el("tbody", {}, summary, ...(open ? sizes : []));
   });

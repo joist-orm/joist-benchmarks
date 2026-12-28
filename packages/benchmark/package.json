@@ -34,7 +34,7 @@
     "benchmark-node-pg": "workspace:^",
     "benchmark-postgrejs": "workspace:^",
     "benchmark-postgres": "workspace:^",
-    "benchmark-prisma": "workspace:^",
+    "benchmark-prisma-v6": "workspace:^",
     "benchmark-prisma-v7": "workspace:^",
     "benchmark-prisma-v8": "workspace:^",
     "benchmark-typeorm": "workspace:^",

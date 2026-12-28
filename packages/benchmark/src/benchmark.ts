@@ -13,7 +13,7 @@ import * as mikro from "benchmark-mikroorm";
 import * as node_pg from "benchmark-node-pg";
 import * as postgres_js from "benchmark-postgres";
 import * as postgrejs from "benchmark-postgrejs";
-import * as prisma from "benchmark-prisma";
+import * as prisma_v6 from "benchmark-prisma-v6";
 import * as prisma_v7 from "benchmark-prisma-v7";
 import * as prisma_v8 from "benchmark-prisma-v8";
 import * as typeorm from "benchmark-typeorm";
@@ -40,6 +40,9 @@ type OrmConfig = {
  *
  * `workspace` and `library` tell us which installed version each ORM ran with. `headline` marks the latest
  * stable version of each ORM, because the README only has room for these.
+ *
+ * The `_preload` entries run the same Joist version with its `JsonAggregatePreloader` plugin, which loads an entity
+ * and its relations in one query.
  */
 const orms: Record<string, OrmConfig> = {
   // Low level drivers
@@ -76,10 +79,10 @@ const orms: Record<string, OrmConfig> = {
     library: "@mikro-orm/core",
     headline: true,
   },
-  prisma: {
-    getContext: prisma.getContext,
-    getOperations: prisma.getOperations,
-    workspace: "benchmark-prisma",
+  prisma_v6: {
+    getContext: prisma_v6.getContext,
+    getOperations: prisma_v6.getOperations,
+    workspace: "benchmark-prisma-v6",
     library: "@prisma/client",
   },
   prisma_v7: {
@@ -108,7 +111,7 @@ const orms: Record<string, OrmConfig> = {
     workspace: "benchmark-joist-next",
     library: "joist-orm",
   },
-  joist_next_pre: {
+  joist_next_preload: {
     getContext: joist_next.getContextPreload,
     getOperations: joist_next.getOperations,
     workspace: "benchmark-joist-next",
@@ -127,7 +130,7 @@ const orms: Record<string, OrmConfig> = {
     library: "joist-orm",
     headline: true,
   },
-  joist_v2_pre: {
+  joist_v2_preload: {
     getContext: joist_v2.getContextPreload,
     getOperations: joist_v2.getOperations,
     workspace: "benchmark-joist-v2",
@@ -137,8 +140,9 @@ const orms: Record<string, OrmConfig> = {
 
 // Normal runs skip the drivers. To run them, pass --orm or --save.
 const drivers = ["node_pg", "postgres_js", "postgrejs"];
-// Normal runs also skip the WIP variants. To run them, pass --orm or --save.
-const optInOrms = ["joist_next", "joist_next_pre"];
+// We only use these to benchmark an unreleased version of Joist, so normal runs and --save both skip them.
+// To run them, pass --orm.
+const unreleasedOrms = ["joist_next", "joist_next_preload"];
 
 const sql = postgres(getDatabaseUrl("driver"));
 
@@ -232,7 +236,8 @@ function displayResults(results: Results): void {
   const table = new Table({
     head: ["Operation", "Size", "Description", ...ormNames.map((orm) => colors.cyan(orm))],
     colAligns: ["left", "right", "left", ...ormNames.map(() => "center" as const)],
-    colWidths: [15, 6, 50, ...ormNames.map(() => 17)],
+    // The longest name, `joist_next_preload`, needs 18 characters and 2 of padding.
+    colWidths: [15, 6, 50, ...ormNames.map(() => 20)],
     wordWrap: true,
   });
 
@@ -325,7 +330,7 @@ function dropOutliers(ormNames: string[], results: BenchmarkResult[]): Benchmark
 }
 
 async function runAllBenchmarks(): Promise<void> {
-  const defaultOrms = Object.keys(orms).filter((orm) => !drivers.includes(orm) && !optInOrms.includes(orm));
+  const releasedOrms = Object.keys(orms).filter((orm) => !unreleasedOrms.includes(orm));
   const cli = await parseCliArguments(
     "benchmark",
     {},
@@ -343,7 +348,7 @@ async function runAllBenchmarks(): Promise<void> {
       latency: numberArgument({ description: "latency of SQL operation in millis", defaultValue: 2 }),
       save: booleanArgument({
         character: "s",
-        description: "run every orm and operation, and publish the results to docs/",
+        description: "run every released orm and operation, and publish the results to docs/",
       }),
     },
     { expectOperands: false },
@@ -354,8 +359,8 @@ async function runAllBenchmarks(): Promise<void> {
     throw new Error("--save publishes a full run, so it can't be combined with --orm, --op, or --size");
   }
 
-  // Visitors can pick any ORM on the GitHub Pages site, so a full run includes the drivers and WIP variants.
-  const allOrms = cli.args.save ? Object.keys(orms) : defaultOrms;
+  // Visitors can add the drivers to the table on the GitHub Pages site, so `--save` includes them.
+  const allOrms = cli.args.save ? releasedOrms : releasedOrms.filter((orm) => !drivers.includes(orm));
   const ormNames = cli.args.orm?.length ? cli.args.orm : allOrms;
   const ops = cli.args.op && cli.args.op.length > 0 ? cli.args.op : Object.keys(operations);
   // cli.args.size is `number[]` but I expected `number[] | undefined` b/c it doesn't have a default

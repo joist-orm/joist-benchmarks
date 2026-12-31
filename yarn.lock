@@ -4153,6 +4153,7 @@ __metadata:
   resolution: "benchmark@workspace:packages/benchmark"
   dependencies:
     "@cloud-copilot/cli": "npm:^0.2.66"
+    "@sqltools/formatter": "npm:^1.2.5"
     "@types/node": "npm:^26.6.12"
     benchmark-drizzle: "workspace:^"
     benchmark-joist-next: "workspace:^"

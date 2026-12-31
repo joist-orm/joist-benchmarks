@@ -1,12 +1,10 @@
-import { JsonAggregatePreloader } from "joist-orm";
 import { Author, Book, BookReview, EntityManager, Tag } from "./entities/index.ts";
 import type { JoistOperation } from "./index.ts";
 
 export const bulkCreate: JoistOperation = {
   async run(ctx) {
-    const { driver, seedData, preload } = ctx;
-    const preloadPlugin = preload ? new JsonAggregatePreloader() : undefined;
-    const em = new EntityManager({}, { driver, preloadPlugin });
+    const { driver, seedData } = ctx;
+    const em = new EntityManager({}, { driver });
 
     for (const row of seedData.authors) {
       em.create(Author, {

@@ -4003,7 +4003,7 @@ __metadata:
   dependencies:
     "@types/node": "npm:^26.6.12"
     "@types/pg": "npm:^8.23.1"
-    joist-orm: "npm:2.5.0-next.168"
+    joist-orm: "npm:2.5.0-next.181"
     knex: "npm:^3.3.0"
     pg: "npm:^8.23.1"
     pg-types: "npm:^4.1.1"
@@ -6209,9 +6209,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"joist-codegen@npm:2.5.0-next.168":
-  version: 2.5.0-next.168
-  resolution: "joist-codegen@npm:2.5.0-next.168"
+"joist-codegen@npm:2.5.0-next.181":
+  version: 2.5.0-next.181
+  resolution: "joist-codegen@npm:2.5.0-next.181"
   dependencies:
     "@dprint/formatter": "npm:^0.6.0"
     "@dprint/json": "npm:^0.28.3"
@@ -6227,12 +6227,12 @@ __metadata:
     ts-poet: "npm:^6.12.1"
     zod: "npm:^4.6.7"
   peerDependencies:
-    joist-utils: 2.5.0-next.168
+    joist-utils: 2.5.0-next.181
     knex: ^3.1.0
     pg: ^8.23.0
   bin:
     joist-codegen: build/index.cjs
-  checksum: 10c0/bee444dc8411da02e29a2bf74453d240295a262f3cc88316c6ea5385cbc4fb9974b74fbf7aa4a9cddb7fc59c4eb5da7f810af93fcf71c3b3bdd36a417a69ac78
+  checksum: 10c0/3b8054a4b7e7f805848b563dec7b6edea944a5d1e7e4d2ee5837560c89180d961f43ed8f82cdf66a1ff40c9ed1c763a768e2217bbfcb9c2cd17236afcb946bac
   languageName: node
   linkType: hard
 
@@ -6249,16 +6249,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"joist-core@npm:2.5.0-next.168":
-  version: 2.5.0-next.168
-  resolution: "joist-core@npm:2.5.0-next.168"
+"joist-core@npm:2.5.0-next.181":
+  version: 2.5.0-next.181
+  resolution: "joist-core@npm:2.5.0-next.181"
   dependencies:
     ansis: "npm:^4.6.0"
     dataloader: "npm:^2.2.3"
     temporal-spec: "npm:^1.0.1"
   peerDependencies:
-    joist-utils: 2.5.0-next.168
-  checksum: 10c0/c196fde18f8679b786d53146a1fb5759a138728be8f8139d74b31f3019e16e4096e7660ec9e0a8967bbf22ad1162ee0565d40395f8b88f62407eefdc10c319a2
+    joist-utils: 2.5.0-next.181
+  checksum: 10c0/b36bb26f2126fdc730b54e7c68bedf86a946f423c20c352c1fb93fd391cc9a4ac35a29aec1de85a1f14bf83191f3580512a3c8a3d22422ac9a66b3ef38bc9035
   languageName: node
   linkType: hard
 
@@ -6281,9 +6281,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"joist-graphql-codegen@npm:2.5.0-next.168":
-  version: 2.5.0-next.168
-  resolution: "joist-graphql-codegen@npm:2.5.0-next.168"
+"joist-graphql-codegen@npm:2.5.0-next.181":
+  version: 2.5.0-next.181
+  resolution: "joist-graphql-codegen@npm:2.5.0-next.181"
   dependencies:
     "@dprint/formatter": "npm:^0.6.0"
     "@dprint/json": "npm:^0.28.3"
@@ -6293,10 +6293,10 @@ __metadata:
     prettier: "npm:^3.10.3"
     ts-poet: "npm:^6.12.1"
   peerDependencies:
-    joist-codegen: 2.5.0-next.168
-    joist-utils: 2.5.0-next.168
+    joist-codegen: 2.5.0-next.181
+    joist-utils: 2.5.0-next.181
     pg-types: ^4.1.0
-  checksum: 10c0/c0503c5abb1bf771def91f8f93250906c4fe8379742aecebe7f2b5159647a2e3d838629d64d7f133aad402141119f8b3c92ea8fb8fd77c45653e6dae25bdc604
+  checksum: 10c0/27d53e822a322a4f97fe1a40fecba25027b5569b820ca8363edff28d63b26fcc574ab83fe11fbe2b2e6d6656766abfd928687e2b24c3781779f1c263a256813d
   languageName: node
   linkType: hard
 
@@ -6312,15 +6312,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"joist-graphql-resolver-utils@npm:2.5.0-next.168":
-  version: 2.5.0-next.168
-  resolution: "joist-graphql-resolver-utils@npm:2.5.0-next.168"
+"joist-graphql-resolver-utils@npm:2.5.0-next.181":
+  version: 2.5.0-next.181
+  resolution: "joist-graphql-resolver-utils@npm:2.5.0-next.181"
   dependencies:
     graphql: "npm:^17.1.0"
   peerDependencies:
-    joist-core: 2.5.0-next.168
-    joist-test-utils: 2.5.0-next.168
-  checksum: 10c0/3e3e9a05bae8ab46987d3f2a301806277eb9026ff5691fa1383e2a1f9a6049c666c87718ae29e5e55aa1a3d38839a59bc36662cbc887d9ee207bcd334f001339
+    joist-core: 2.5.0-next.181
+    joist-test-utils: 2.5.0-next.181
+  checksum: 10c0/e68ab371b43abc329fe4441b2dd1cd5bce47156d23ac3be29c5dc0878aab132e3c7163acb15a415ab943583b63362c1501d95da5cf5601534a711a5c7b45d6b0
   languageName: node
   linkType: hard
 
@@ -6335,14 +6335,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"joist-knex@npm:2.5.0-next.168":
-  version: 2.5.0-next.168
-  resolution: "joist-knex@npm:2.5.0-next.168"
+"joist-knex@npm:2.5.0-next.181":
+  version: 2.5.0-next.181
+  resolution: "joist-knex@npm:2.5.0-next.181"
   peerDependencies:
-    joist-core: 2.5.0-next.168
+    joist-core: 2.5.0-next.181
     knex: ^3.1.0
     pg: ^8.23.0
-  checksum: 10c0/4ad785e5edf85dcd330245a1be2415b5244536b9807bd565815240785e810641bfb4c401828e950136ebebc6bc0daf1e73f18d950c59d64df4480073255e6db1
+  checksum: 10c0/5bdd347dc47cf32a7c2b457a22d2301efd9d9f875f15fcc3a0d91f1660c1b2bad1022bf001bc9d943b1115ce8a1259cd04c7ef45f9d83bdaa06e0e5803ddfcd3
   languageName: node
   linkType: hard
 
@@ -6360,17 +6360,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"joist-migration-utils@npm:2.5.0-next.168":
-  version: 2.5.0-next.168
-  resolution: "joist-migration-utils@npm:2.5.0-next.168"
+"joist-migration-utils@npm:2.5.0-next.181":
+  version: 2.5.0-next.181
+  resolution: "joist-migration-utils@npm:2.5.0-next.181"
   dependencies:
     "@types/pluralize": "npm:^0.0.33"
     node-pg-migrate: "npm:^9.0.1"
     pluralize: "npm:^8.0.0"
   peerDependencies:
-    joist-utils: 2.5.0-next.168
+    joist-utils: 2.5.0-next.181
     pg: ^8.23.0
-  checksum: 10c0/bd691bf3bf955b71287cf737115a47124a17c16a2b22013e064c3b732efd17e206f7b59a975ad49318cf1f7ff7ee6d0aa6abc064f9a0614f74ec5106cadd201e
+  checksum: 10c0/ce83cdddd66a517d41661f07b95ab0bf57dbaf0a144d4b0764193225d0dd0127fb0a76319013799dc71e2c68aa50de19b09d046240ddf075d136bff6934f6db5
   languageName: node
   linkType: hard
 
@@ -6428,18 +6428,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"joist-orm@npm:2.5.0-next.168":
-  version: 2.5.0-next.168
-  resolution: "joist-orm@npm:2.5.0-next.168"
+"joist-orm@npm:2.5.0-next.181":
+  version: 2.5.0-next.181
+  resolution: "joist-orm@npm:2.5.0-next.181"
   dependencies:
-    joist-codegen: "npm:2.5.0-next.168"
-    joist-core: "npm:2.5.0-next.168"
-    joist-graphql-codegen: "npm:2.5.0-next.168"
-    joist-graphql-resolver-utils: "npm:2.5.0-next.168"
-    joist-knex: "npm:2.5.0-next.168"
-    joist-migration-utils: "npm:2.5.0-next.168"
-    joist-test-utils: "npm:2.5.0-next.168"
-    joist-utils: "npm:2.5.0-next.168"
+    joist-codegen: "npm:2.5.0-next.181"
+    joist-core: "npm:2.5.0-next.181"
+    joist-graphql-codegen: "npm:2.5.0-next.181"
+    joist-graphql-resolver-utils: "npm:2.5.0-next.181"
+    joist-knex: "npm:2.5.0-next.181"
+    joist-migration-utils: "npm:2.5.0-next.181"
+    joist-test-utils: "npm:2.5.0-next.181"
+    joist-utils: "npm:2.5.0-next.181"
   peerDependencies:
     knex: ^3.1.0
     node-pg-migrate: ^9.0.0
@@ -6464,7 +6464,7 @@ __metadata:
   bin:
     joist-codegen: ./build/codegen.cjs
     joist-pg-migrate: ./build/pg-migrate.cjs
-  checksum: 10c0/8d70ecf3be49d8b946c940b1ed15c05df974d28c2234b00e0d28b7d433d915ef5df3c30b4b33d00374ea2d8c93a4f9e6f5c6edfe0cc0726b16445b4a0fdbc9fb
+  checksum: 10c0/1e6dd4a9506277ff6f257960a240a88159a07d842290c842610d94156aae4f40c666ae89448632b35d995558bbbef40eaf4aab6f39d8802e9f31250541dba5fc
   languageName: node
   linkType: hard
 
@@ -6481,16 +6481,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"joist-test-utils@npm:2.5.0-next.168":
-  version: 2.5.0-next.168
-  resolution: "joist-test-utils@npm:2.5.0-next.168"
+"joist-test-utils@npm:2.5.0-next.181":
+  version: 2.5.0-next.181
+  resolution: "joist-test-utils@npm:2.5.0-next.181"
   dependencies:
     dotenv: "npm:^18.0.10"
   peerDependencies:
-    joist-core: 2.5.0-next.168
-    joist-utils: 2.5.0-next.168
+    joist-core: 2.5.0-next.181
+    joist-utils: 2.5.0-next.181
     pg: ^8.23.0
-  checksum: 10c0/7262b8b24abcaca129addcbca56562b252322145cc7cbc0e274bd81b7729c3f8aee6437983a975413192b35a55be0e98ed3b036b1818d538d4765f88ebafee5e
+  checksum: 10c0/104fd73e05eaa9f437e1bcdce72add911f9fd84059ca226f4cafa1e7d30afc0feaff2121b121c7fc4713bc1bc244e540ca9cac4036a29f72bc069de8a5d428a9
   languageName: node
   linkType: hard
 
@@ -6514,13 +6514,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"joist-utils@npm:2.5.0-next.168":
-  version: 2.5.0-next.168
-  resolution: "joist-utils@npm:2.5.0-next.168"
+"joist-utils@npm:2.5.0-next.181":
+  version: 2.5.0-next.181
+  resolution: "joist-utils@npm:2.5.0-next.181"
   peerDependencies:
     pg: ^8.23.0
     pg-connection-string: ^2.14.0
-  checksum: 10c0/13276f89a195819de32fc89785ffd6c8193307958e4b8db051ae0ef5b05f256774ce95257437693074b09c46ef67a465add441f5813ece1f8051fbbf95bb1357
+  checksum: 10c0/d05f15258cbd3aaf202b73c860cae04bd108ef06664f3b1110a80f90bdf45969f0afeca3f842039fd7d337670ec6d208922d2e4d5e1e15c5dc3c1ea3fd015e4f
   languageName: node
   linkType: hard
 

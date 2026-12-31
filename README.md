@@ -119,7 +119,8 @@ yarn benchmark --orm joist_next joist_v2 --op bulkCreate
 yarn benchmark --save
 ```
 
-By default, `yarn benchmark` runs both Joist Next configurations. `joist_next_preload` enables `JsonAggregatePreloader`.
+`joist_v2` and `joist_next` use each version's default loading strategy. Joist Next handles nested `populate`
+queries without a separate plugin.
 Add `--save` to include all five driver configurations and publish the results.
 
 Select **Drivers only** to compare `node_pg` and `postgrejs` with `node_pg_serial` and `postgrejs_serial`.
@@ -130,7 +131,7 @@ ten connections for PostgreJS, so PostgreJS can still run independent lookups co
 To refresh only selected columns, run:
 
 ```bash
-yarn benchmark --save --orm joist_next joist_next_preload
+yarn benchmark --save --orm joist_v2 joist_next
 ```
 
 This updates the selected versions, timings, code and SQL for every operation and size. The date stays at the last full run.
@@ -147,7 +148,7 @@ To view the full table locally, run `npx serve docs`. Browsers block the page's 
 
 When you add a new stable major version of an ORM, move `headline: true` to its entry in `packages/benchmark/src/benchmark.ts`.
 The interactive table shows the README's stable versions plus `joist_next` by default.
-Select **Joist all** to include `joist_next_preload` and the other Joist configurations.
+Select **Joist all** to compare `joist_v1`, `joist_v2` and `joist_next`.
 
 ## Pipeline Benchmarks
 

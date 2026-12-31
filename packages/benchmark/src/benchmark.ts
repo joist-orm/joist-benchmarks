@@ -41,9 +41,6 @@ export type OrmConfig = {
  *
  * `workspace` and `library` tell us which installed version each ORM ran with. `headline` marks the latest
  * stable version of each ORM, because the README only has room for these.
- *
- * The `_preload` entries run the same Joist version with its `JsonAggregatePreloader` plugin, which loads an entity
- * and its relations in one query.
  */
 const orms: Record<string, OrmConfig> = {
   // Low level drivers
@@ -124,12 +121,6 @@ const orms: Record<string, OrmConfig> = {
     workspace: "benchmark-joist-next",
     library: "joist-orm",
   },
-  joist_next_preload: {
-    getContext: joist_next.getContextPreload,
-    getOperations: joist_next.getOperations,
-    workspace: "benchmark-joist-next",
-    library: "joist-orm",
-  },
   joist_v1: {
     getContext: joist_v1.getContext,
     getOperations: joist_v1.getOperations,
@@ -142,12 +133,6 @@ const orms: Record<string, OrmConfig> = {
     workspace: "benchmark-joist-v2",
     library: "joist-orm",
     headline: true,
-  },
-  joist_v2_preload: {
-    getContext: joist_v2.getContextPreload,
-    getOperations: joist_v2.getOperations,
-    workspace: "benchmark-joist-v2",
-    library: "joist-orm",
   },
 };
 
@@ -277,7 +262,6 @@ function displayResults(results: Results): void {
   const table = new Table({
     head: ["Operation", "Size", "Description", ...ormNames.map((orm) => colors.cyan(orm))],
     colAligns: ["left", "right", "left", ...ormNames.map(() => "center" as const)],
-    // The longest name, `joist_next_preload`, needs 18 characters and 2 of padding.
     colWidths: [15, 6, 50, ...ormNames.map(() => 20)],
     wordWrap: true,
   });

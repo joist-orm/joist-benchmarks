@@ -25,7 +25,7 @@
     "update-joist": "node ./scripts/update-joist.mjs"
   },
   "dependencies": {
-    "joist-orm": "2.5.0-next.168",
+    "joist-orm": "2.5.0-next.181",
     "knex": "^3.3.0",
     "pg": "^8.23.1",
     "pg-types": "^4.1.1",

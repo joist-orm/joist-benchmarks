@@ -1,4 +1,3 @@
-import { JsonAggregatePreloader } from "joist-orm";
 import { bulkCreate } from "./bulk-create.ts";
 import { Author, EntityManager } from "./entities/index.ts";
 import type { JoistOperation } from "./index.ts";
@@ -9,9 +8,7 @@ export const loadInLoop: JoistOperation = {
   },
 
   async run(ctx) {
-    const { driver, preload } = ctx;
-    const preloadPlugin = preload ? new JsonAggregatePreloader() : undefined;
-    const em = new EntityManager({}, { driver, preloadPlugin });
+    const em = new EntityManager({}, { driver: ctx.driver });
     const authors = await em.find(Author, {});
 
     let checksum = 0;

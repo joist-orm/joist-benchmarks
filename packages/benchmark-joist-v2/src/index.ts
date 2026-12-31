@@ -9,19 +9,13 @@ import { simpleCreate } from "./simple-create.ts";
 
 const { Pool } = pg;
 
-export type JoistContext = Context & { driver: PostgresDriver; preload: boolean };
+export type JoistContext = Context & { driver: PostgresDriver };
 export type JoistOperation = Operation<JoistContext>;
 
-export async function getContext(): Promise<Pick<JoistContext, "driver" | "shutdown" | "preload">> {
+export async function getContext(): Promise<Pick<JoistContext, "driver" | "shutdown">> {
   const pool = new Pool({ connectionString: getDatabaseUrl("joist_v2") });
   const driver = new PostgresDriver(pool);
-  return { driver, shutdown: () => pool.end(), preload: false };
-}
-
-export async function getContextPreload(): Promise<Pick<JoistContext, "driver" | "shutdown" | "preload">> {
-  const pool = new Pool({ connectionString: getDatabaseUrl("joist_v2") });
-  const driver = new PostgresDriver(pool);
-  return { driver, shutdown: () => pool.end(), preload: true };
+  return { driver, shutdown: () => pool.end() };
 }
 
 export function getOperations(): AllOperations<JoistContext> {

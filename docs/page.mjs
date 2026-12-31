@@ -313,7 +313,7 @@ function writeView(results, view) {
 }
 
 /**
- * Returns the README's ORMs plus Joist Next. Visitors can select the preload variants with “Joist all”.
+ * Returns the README's ORMs plus Joist Next.
  * @param {Results} results
  */
 function latestVersions(results) {

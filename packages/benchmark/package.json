@@ -26,6 +26,7 @@
   },
   "dependencies": {
     "@cloud-copilot/cli": "^0.2.66",
+    "@sqltools/formatter": "^1.2.5",
     "benchmark-drizzle": "workspace:^",
     "benchmark-joist-next": "workspace:^",
     "benchmark-joist-v1": "workspace:^",
